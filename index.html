@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Tabela Periódica — Painel Interativo UESB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef2ee; --ink:#14201c; --muted:#5a6b64; --line:#d8e0da;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d9efec;
+  --chip:#e6ede8;
+  --shadow:0 18px 40px rgba(20,32,28,.12);
+  --c-alcalino:#e4572e; --c-alcalinoterroso:#dd8a1d; --c-transicao:#c9a227; --c-postransicao:#6a994e;
+  --c-metaloide:#2a9d8f; --c-naometal:#1f7a5c; --c-halogenio:#2f6fb2; --c-gasnobre:#7a5aa6;
+  --c-lantanideo:#b5547c; --c-actinideo:#8d3b63; --c-desconhecido:#6b7280;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1513; --surface:#17211e; --surface2:#1d2a26; --ink:#edf3f0; --muted:#a7b8b1; --line:#2b3a35; --accent:#2dd4bf; --accent-ink:#06201c; --accent-soft:#173d38; --chip:#22322d; --shadow:0 18px 40px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.55}
+button,input,select{font:inherit;min-height:2.25rem}
+h1,h2,h3{font-family:"Archivo",sans-serif;line-height:1.05;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px 64px}
+.hero{padding:40px 0 8px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 12px}
+.hero h1{font-size:clamp(2.4rem,6vw,4.6rem);font-weight:900;letter-spacing:-.02em;max-width:14ch}
+.hero p.lead{font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:62ch;margin:18px 0 0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.9rem;font-weight:600}
+.pill strong{color:var(--accent)}
+.how{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.how div b{display:block;font-family:"Archivo";margin-bottom:4px}
+.how div span{color:var(--muted);font-size:.94rem}
+.controls{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(10px);padding:16px 0 12px;margin-top:28px;border-bottom:1px solid var(--line)}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow input[type=search]{flex:1;min-width:220px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1rem}
+.searchrow select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.legend button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;min-height:2.25rem;cursor:pointer;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.legend button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.dot{width:11px;height:11px;border-radius:3px;flex:none}
+.count{color:var(--muted);font-size:.9rem;margin-top:10px}
+/* Periodic grid */
+.ptable-wrap{margin-top:22px}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:5px}
+.el{position:relative;border-radius:10px;padding:7px 6px 6px;color:#fff;text-decoration:none;display:flex;flex-direction:column;min-height:64px;border:2px solid transparent;transition:transform .12s ease, box-shadow .12s ease}
+.el:hover{transform:translateY(-2px);box-shadow:var(--shadow);z-index:2}
+.el:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.el .num{font-family:"IBM Plex Mono",monospace;font-size:.62rem;font-weight:600;opacity:.92}
+.el .sym{font-family:"Archivo";font-weight:800;font-size:clamp(.95rem,1.6vw,1.35rem);line-height:1;text-align:center;margin-top:1px}
+.el .nm{font-size:.48rem;letter-spacing:-.03em;text-align:center;line-height:1.15;margin-top:3px;opacity:.95;overflow:hidden;white-space:nowrap}
+.el .mass{font-family:"IBM Plex Mono",monospace;font-size:.5rem;text-align:center;opacity:.8}
+.el.selected{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.el.dim{opacity:.18}
+.el.ph{color:#fff;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:.6rem;text-align:center;padding:4px}
+.cat-alcalino{background:var(--c-alcalino)} .cat-alcalinoterroso{background:var(--c-alcalinoterroso)} .cat-transicao{background:var(--c-transicao);color:#231a00}
+.cat-postransicao{background:var(--c-postransicao)} .cat-metaloide{background:var(--c-metaloide)} .cat-naometal{background:var(--c-naometal)}
+.cat-halogenio{background:var(--c-halogenio)} .cat-gasnobre{background:var(--c-gasnobre)} .cat-lantanideo{background:var(--c-lantanideo)}
+.cat-actinideo{background:var(--c-actinideo)} .cat-desconhecido{background:var(--c-desconhecido)}
+.cat-transicao .nm,.cat-transicao .mass{color:#231a00}
+/* Mobile list */
+.mlist{display:none}
+@media (max-width:900px){
+  .ptable-wrap{display:none}
+  .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:18px}
+  .how{grid-template-columns:1fr}
+  .mlist .el{min-height:86px}
+  .mlist .el .nm{font-size:.68rem}.mlist .el .mass{font-size:.6rem}.mlist .el .num{font-size:.72rem}
+}
+/* Detail */
+.detail{margin-top:34px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:110px}
+.detail-head{display:grid;grid-template-columns:150px 1fr;gap:0}
+.bigcell{color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:170px}
+.bigcell .num{font-family:"IBM Plex Mono",monospace;font-size:.9rem;opacity:.9}
+.bigcell .sym{font-family:"Archivo";font-weight:900;font-size:4.2rem;line-height:1}
+.bigcell .mass{font-family:"IBM Plex Mono",monospace;font-size:.85rem;opacity:.9;margin-top:6px}
+.detail-title{padding:24px 26px}
+.detail-title h2{font-size:clamp(1.9rem,4vw,2.8rem);font-weight:900}
+.detail-title .catlabel{display:inline-block;margin-top:8px;background:var(--accent-soft);color:var(--ink);padding:5px 12px;border-radius:999px;font-size:.85rem;font-weight:700}
+.detail-title p{color:var(--muted);margin:12px 0 0;max-width:65ch}
+.linkbox{margin-top:16px;background:var(--surface2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.linkbox code{font-family:"IBM Plex Mono",monospace;font-size:1rem;font-weight:600;word-break:break-all}
+.linkbox span{font-size:.85rem;color:var(--muted);display:block}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:2.75rem}
+.btn.secondary{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.detail-body{padding:6px 26px 28px}
+.props{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0 6px}
+.prop{background:var(--surface2);border-radius:12px;padding:12px 14px}
+.prop dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.prop dd{margin:4px 0 0;font-weight:700;font-size:1.02rem}
+.detail-body h3{font-size:1.15rem;margin:24px 0 8px}
+.detail-body p{color:var(--muted);max-width:75ch;margin:0}
+.navrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+/* Index */
+.index{margin-top:44px}
+.index h2{font-size:1.6rem;margin-bottom:8px}
+.index p{color:var(--muted);max-width:70ch}
+.index details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin-top:14px}
+.index summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:2.75rem}
+.index table{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:16px}
+.index td,.index th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.index code{font-family:"IBM Plex Mono",monospace;font-size:.85rem}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.92rem}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+@media (max-width:560px){.detail-head{grid-template-columns:1fr}.bigcell{align-items:center;text-align:center}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.el{transition:none}}
+</style>
+<style>
+/* ===== Refinamento v3 — centrado, bonito e cômodo no celular ===== */
+:root{ --topbar-h:64px; --radius:18px; }
+html{ -webkit-text-size-adjust:100%; }
+body{ -webkit-tap-highlight-color:transparent; }
+.wrap{ max-width:1100px; padding:0 16px 96px; }
+@media(min-width:768px){ .wrap{ padding:0 24px 72px; } }
+
+/* Topo: logo centrada no celular, navegação sempre visível */
+.topbar-in{ max-width:1100px; padding:10px 16px; min-height:var(--topbar-h); }
+.logo{ margin:0 auto; }
+.topnav{ margin-left:0; }
+.topnav a{ display:inline-flex!important; align-items:center; min-height:44px; }
+@media(max-width:640px){
+  .topbar-in{ flex-wrap:wrap; justify-content:center; text-align:center; gap:8px; padding-bottom:12px; }
+  .logo{ width:100%; justify-content:center; }
+  .logo-text strong{ white-space:normal; }
+  .logo-text small{ display:block!important; white-space:normal; }
+  .topnav{ width:100%; justify-content:center; }
+  .topnav a{ background:var(--surface2); font-size:.88rem; padding:8px 14px; }
+  .topnav .tn-pill{ font-size:.8rem; }
+}
+
+/* Hero centralizado */
+.hero{ text-align:center; padding:36px 0 4px; }
+.hero h1{ margin:0 auto; max-width:16ch; }
+.hero p.lead{ margin-left:auto; margin-right:auto; }
+.hero-meta{ justify-content:center; }
+.how{ text-align:left; border-radius:var(--radius); box-shadow:0 8px 28px rgba(20,32,28,.06); }
+@media(max-width:900px){ .how{ text-align:center; } .how div span{ display:block; } }
+
+/* Busca e filtros: cartão central, alvos grandes */
+.controls{ top:calc(var(--topbar-h) + 52px); border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); box-shadow:0 10px 30px rgba(20,32,28,.08); padding:14px; margin-top:22px; }
+@media(min-width:641px){ .controls{ top:var(--topbar-h); } }
+.searchrow{ flex-direction:column; }
+.searchrow input[type=search]{ width:100%; min-width:0; min-height:54px; font-size:16px; border-radius:14px; text-align:center; border:2px solid var(--line); }
+.searchrow input[type=search]:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+.searchrow select{ width:100%; min-height:50px; font-size:16px; border-radius:14px; text-align:center; }
+@media(min-width:700px){ .searchrow{ flex-direction:row; } .searchrow select{ width:auto; } .searchrow input[type=search]{ text-align:left; } }
+.legend{ justify-content:center; }
+.legend button{ min-height:44px; padding:9px 14px; }
+.legend button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.count{ text-align:center; margin-bottom:2px; }
+
+/* Células sempre centradas */
+.el{ align-items:center; text-align:center; justify-content:center; }
+.el .num{ align-self:center; }
+.ptable .el{ min-height:68px; }
+
+/* Lista mobile: grade regular, fácil de tocar */
+@media(max-width:900px){
+  .mlist{ grid-template-columns:repeat(3,1fr); gap:10px; }
+  .mlist .el{ min-height:104px; padding:10px 4px 8px; border-radius:14px; }
+  .mlist .el .sym{ font-size:1.55rem; }
+  .mlist .el .nm{ font-size:.72rem; white-space:normal; }
+}
+@media(max-width:380px){ .mlist{ grid-template-columns:repeat(3,1fr); gap:8px; } }
+
+/* Página do elemento: tudo centrado e legível */
+body.elpage .wrap{ max-width:860px; }
+.detail{ border-radius:22px; }
+.ep-top{ justify-content:center; text-align:center; flex-direction:column; gap:6px; padding-top:20px; }
+.backlink{ background:var(--accent); color:var(--accent-ink); padding:12px 22px; border-radius:999px; min-height:48px; }
+.detail-head{ grid-template-columns:1fr; }
+.bigcell{ align-items:center!important; text-align:center; min-height:150px; padding:26px 16px 18px; }
+.detail-title{ text-align:center; padding:22px 20px 6px; }
+.detail-title p{ margin-left:auto; margin-right:auto; }
+.linkbox{ justify-content:center; text-align:center; flex-direction:column; }
+.linkbox .btn{ width:100%; min-height:50px; }
+@media(min-width:640px){ .linkbox{ flex-direction:row; text-align:left; } .linkbox .btn{ width:auto; } }
+.detail-body{ padding:6px 20px 26px; }
+.detail-body h3{ text-align:center; font-size:1.3rem; margin-top:30px; }
+.detail-body p{ margin-left:auto; margin-right:auto; text-align:center; }
+.secgrid p{ text-align:center; }
+.props{ grid-template-columns:repeat(2,1fr); gap:10px; }
+@media(min-width:700px){ .props{ grid-template-columns:repeat(3,1fr); } }
+.prop{ text-align:center; padding:14px 10px; }
+.curio{ text-align:center; }
+.curio p{ text-align:center; }
+.atomgrid{ justify-items:center; }
+.atomstage{ width:100%; max-width:440px; }
+.atomctl .btn{ min-height:48px; padding:10px 20px; }
+.shellrow{ max-width:520px; margin:0 auto; }
+.distline{ max-width:520px; margin-left:auto; margin-right:auto; text-align:center; }
+.navrow{ display:grid; grid-template-columns:1fr; gap:10px; }
+.navrow .btn{ display:flex; align-items:center; justify-content:center; min-height:52px; text-align:center; text-decoration:none; }
+@media(min-width:640px){ .navrow{ display:flex; justify-content:center; } }
+.index{ text-align:center; }
+.index p{ margin-left:auto; margin-right:auto; }
+.index table{ text-align:left; }
+footer{ text-align:center; }
+footer p{ max-width:70ch; margin:0 auto; }
+
+/* Barra inferior mobile — navegação com o polegar */
+.mobilebar{ position:fixed; left:0; right:0; bottom:0; z-index:80; display:none; background:color-mix(in srgb,var(--surface) 94%, transparent); backdrop-filter:blur(14px); border-top:1px solid var(--line); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+.mobilebar a,.mobilebar button{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:54px; border:0; background:transparent; color:var(--ink); text-decoration:none; font-weight:700; font-size:.72rem; border-radius:12px; cursor:pointer; font-family:inherit; }
+.mobilebar a:active,.mobilebar button:active{ background:var(--surface2); }
+.mobilebar svg{ width:22px; height:22px; }
+.mobilebar .mb-el{ display:none; }
+body.elpage .mobilebar .mb-home{ display:none; }
+body.elpage .mobilebar .mb-el{ display:flex; }
+@media(max-width:900px){ .mobilebar{ display:flex; gap:4px; } }
+@media(prefers-reduced-motion:reduce){ .mobilebar{ backdrop-filter:none; } }
+</style>
+<style>
+/* ===== Identidade / barra superior ===== */
+.topbar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--surface) 92%, transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-width:0}
+.logo-mark{width:46px;height:46px;flex:none;border-radius:13px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 6px 16px rgba(15,118,110,.28)}
+.logo-text{line-height:1.15;min-width:0}
+.logo-text strong{display:block;font-family:"Archivo",sans-serif;font-weight:900;font-size:1.06rem;letter-spacing:-.01em;white-space:nowrap}
+.logo-text small{color:var(--muted);font-size:.78rem;font-weight:600;white-space:nowrap}
+.topnav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topnav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;padding:9px 13px;border-radius:10px}
+.topnav a:hover{background:var(--surface2)}
+.topnav .tn-pill{background:var(--accent-soft);border-radius:999px;padding:8px 13px;font-weight:700;font-size:.85rem}
+@media (max-width:640px){.topnav a{display:none}.logo-text small{display:none}}
+/* ===== Modo "página do elemento" ===== */
+body:not(.elpage) .detail{display:none}
+body.elpage .hero,body.elpage .controls,body.elpage .ptable-wrap,body.elpage .mlist,body.elpage .index,body.elpage #emptyMsg{display:none!important}
+body.elpage .detail{margin-top:22px}
+.ep-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 26px 0}
+.backlink{font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.ep-crumb{color:var(--muted);font-size:.88rem;font-weight:600}
+/* ===== Modelo atômico animado ===== */
+.atomgrid{display:grid;grid-template-columns:minmax(0,430px) 1fr;gap:30px;align-items:center;margin-top:6px}
+@media (max-width:860px){.atomgrid{grid-template-columns:1fr}}
+.atomstage{background:radial-gradient(circle at 50% 42%, var(--surface2) 0%, var(--surface) 68%);border:1px solid var(--line);border-radius:18px;padding:18px 10px 12px}
+.atom{position:relative;width:min(400px,86vw);aspect-ratio:1/1;margin:0 auto}
+.orbitPos{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:1.5px solid var(--line);border-radius:50%}
+.orbitSpin{position:absolute;inset:0;animation-name:atomspin;animation-timing-function:linear;animation-iteration-count:infinite}
+.electron{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),0 2px 6px rgba(0,0,0,.25);z-index:2}
+.nucleus{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:3;box-shadow:var(--shadow);text-align:center;padding:6px}
+.nucleus span{font-family:"Archivo",sans-serif;font-weight:900;font-size:1.75rem;line-height:1}
+.nucleus small{font-size:.56rem;font-weight:700;opacity:.92;margin-top:3px;line-height:1.2}
+@keyframes atomspin{to{transform:rotate(360deg)}}
+.atom.paused .orbitSpin{animation-play-state:paused}
+.atomctl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.atomctl .btn{min-height:2.5rem;padding:8px 14px}
+.atomnote{color:var(--muted);font-size:.88rem;text-align:center;margin:8px auto 2px;max-width:44ch}
+.shellrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.shellrow:last-of-type{border-bottom:0}
+.shellname{width:36px;height:36px;flex:none;border-radius:10px;background:var(--chip);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700}
+.shellbar{flex:1;height:9px;background:var(--surface2);border-radius:99px;overflow:hidden;min-width:60px}
+.shellbar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.shellcount{font-weight:700;white-space:nowrap;font-size:.94rem}
+.shellcap{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.distline{margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px}
+.distline b{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.distline span{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.05rem}
+/* ===== Seções da página do elemento ===== */
+.curio{background:var(--accent-soft);border-radius:14px;padding:16px 18px;margin-top:10px}
+.curio .curio-label{display:block;font-family:"Archivo",sans-serif;font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.curio p{color:var(--ink)!important;margin:0}
+.secgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+@media (max-width:860px){.secgrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){.orbitSpin{animation:none}}
+</style>
+<style>
+/* ===== Correção v4 — elementos visíveis de imediato, sobretudo no celular ===== */
+:root{ --topbar-h:60px; }
+.topbar-in{ min-height:60px; }
+@media(max-width:640px){
+  .topbar-in{ flex-wrap:nowrap; justify-content:flex-start; text-align:left; gap:10px; padding:8px 12px; min-height:56px; }
+  .logo{ width:auto; margin:0; justify-content:flex-start; gap:9px; }
+  .logo-mark{ width:36px; height:36px; border-radius:10px; }
+  .logo-mark svg{ width:22px; height:22px; }
+  .logo-text strong{ font-size:.92rem; white-space:nowrap; }
+  .logo-text small{ display:none!important; }
+  .topnav{ width:auto; margin-left:auto; justify-content:flex-end; }
+  .topnav a{ display:none!important; }
+  .topnav .tn-pill{ display:inline-flex!important; font-size:.75rem; padding:6px 10px; white-space:nowrap; }
+}
+@media(max-width:900px){
+  .hero{ padding:16px 0 0; }
+  .hero .eyebrow{ font-size:.68rem; margin-bottom:6px; }
+  .hero h1{ font-size:1.85rem; max-width:20ch; }
+  .hero p.lead{ font-size:.96rem; margin-top:10px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .hero-meta{ display:none; }
+}
+@media(min-width:901px){ .hero{ padding-top:28px; } }
+.jump{ display:none; }
+@media(max-width:900px){
+  .jump{ display:flex; align-items:center; justify-content:center; gap:8px; margin:16px auto 0; background:var(--accent); color:var(--accent-ink); font-weight:800; text-decoration:none; min-height:52px; padding:12px 20px; border-radius:999px; font-size:1rem; max-width:340px; }
+  .controls{ position:static; margin-top:16px; padding:12px; }
+  .legend button{ min-height:38px; padding:6px 11px; font-size:.8rem; }
+  .searchrow input[type=search]{ min-height:50px; }
+  .searchrow select{ min-height:46px; }
+}
+.elhead{ margin-top:26px; text-align:center; scroll-margin-top:80px; }
+.elhead h2{ font-size:clamp(1.4rem,3.4vw,2rem); font-weight:900; }
+.elhead p{ color:var(--muted); margin:6px auto 0; max-width:56ch; font-size:.95rem; }
+@media(max-width:900px){ .elhead{ margin-top:20px; } .elhead p{ font-size:.9rem; } }
+.ptable .el{ min-height:78px; padding:8px 4px 7px; }
+.ptable .el .nm{ font-size:.57rem; white-space:normal; overflow:visible; line-height:1.12; }
+.ptable .el .mass{ font-size:.55rem; }
+.ptable .el .num{ font-size:.66rem; }
+.cat-transicao{ color:#231a00; }
+.cat-transicao .sym,.cat-transicao .num{ color:#231a00; }
+@media(max-width:900px){
+  .mlist{ margin-top:14px; }
+  .mlist .el .nm{ font-size:.74rem; }
+  .mlist .el .mass{ font-size:.62rem; }
+}
+body.elpage .elhead, body.elpage .jump, body.elpage .how{ display:none!important; }
+</style>
+<style>
+/* ===== Correção v5 — no celular, os elementos vêm antes dos filtros ===== */
+@media(max-width:900px){
+  .wrap{ display:flex; flex-direction:column; }
+  .hero{ order:1; padding-top:12px; }
+  .hero h1{ font-size:1.7rem; }
+  .hero p.lead{ display:none; }
+  .jump{ display:none!important; }
+  .elhead{ order:2; margin-top:14px; }
+  .elhead h2{ font-size:1.35rem; }
+  .elhead p{ display:none; }
+  .ptable-wrap{ order:3; }
+  .mlist{ order:3; }
+  #emptyMsg{ order:4; }
+  .controls{ order:5; margin-top:22px; }
+  .detail{ order:6; }
+  .how{ order:7; margin-top:22px; }
+  .index{ order:8; }
+  footer{ order:9; }
+}
+</style>
+<style>
+/* ===== v6 — átomo sem encostar, modos de visualização e calculadora ===== */
+/* Átomo: núcleo e órbitas em % do palco, com folga garantida em qualquer nº de camadas */
+.atom{ container-type:inline-size; }
+.nucleus{ width:22%; height:auto; aspect-ratio:1/1; }
+.nucleus span{ font-size:1.6rem; font-size:8cqw; }
+.nucleus small{ font-size:.56rem; font-size:2.75cqw; white-space:nowrap; }
+.electron{ width:var(--es,12px); height:var(--es,12px); margin:calc(var(--es,12px)/-2) 0 0 calc(var(--es,12px)/-2); }
+
+/* Seletor de visualização */
+.viewswitch{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:18px auto 0; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:6px; width:fit-content; max-width:100%; box-shadow:0 8px 24px rgba(20,32,28,.07); }
+.viewswitch button{ border:0; background:transparent; color:var(--muted); font-weight:700; font-size:.92rem; padding:10px 16px; min-height:46px; border-radius:999px; cursor:pointer; font-family:inherit; }
+.viewswitch button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+.viewswitch button:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+@media(max-width:560px){ .viewswitch{ border-radius:20px; width:100%; } .viewswitch button{ flex:1 1 40%; padding:10px 6px; font-size:.9rem; } }
+
+/* Modos alternativos */
+.viewbox{ display:none; margin-top:22px; text-align:left; }
+body[data-view="classe"] #viewClasse{ display:block; }
+body[data-view="grade"] #viewGrade{ display:block; }
+body[data-view="lista"] #viewLista{ display:block; }
+body[data-view="classe"] .ptable-wrap, body[data-view="grade"] .ptable-wrap, body[data-view="lista"] .ptable-wrap,
+body[data-view="classe"] .mlist, body[data-view="grade"] .mlist, body[data-view="lista"] .mlist{ display:none!important; }
+body.elpage .viewbox, body.elpage .calc{ display:none!important; }
+.classgroup{ margin-top:30px; }
+.classgroup:first-child{ margin-top:6px; }
+.classgroup h3{ display:flex; align-items:center; gap:10px; font-size:1.15rem; }
+.classgroup h3 .dot{ width:16px; height:16px; border-radius:5px; }
+.classgroup h3 .cg-count{ color:var(--muted); font-family:"Public Sans",sans-serif; font-size:.88rem; font-weight:600; }
+.classgrid,.gradegrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; margin-top:14px; }
+.classgrid .el,.gradegrid .el{ min-height:104px; padding:10px 4px 8px; border-radius:14px; }
+.classgrid .el .sym,.gradegrid .el .sym{ font-size:1.55rem; }
+.classgrid .el .nm,.gradegrid .el .nm{ font-size:.72rem; white-space:normal; }
+.classgrid .el .mass,.gradegrid .el .mass{ font-size:.62rem; }
+.classgrid .el .num,.gradegrid .el .num{ font-size:.72rem; }
+@media(max-width:900px){ .classgrid,.gradegrid{ grid-template-columns:repeat(3,1fr); } }
+.elrow{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 16px 10px 12px; margin-top:8px; text-decoration:none; color:var(--ink); min-height:64px; }
+.elrow:hover{ border-color:var(--accent); }
+.elrow:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+.elrow .rownum{ font-family:"IBM Plex Mono",monospace; color:var(--muted); font-weight:600; width:2.2em; text-align:right; flex:none; }
+.elrow .rowsym{ width:52px; height:52px; flex:none; border-radius:12px; color:#fff; display:grid; place-items:center; font-family:"Archivo",sans-serif; font-weight:800; font-size:1.25rem; }
+.elrow .rowsym.cat-transicao{ color:#231a00; }
+.elrow .rowmain{ flex:1; min-width:0; line-height:1.3; }
+.elrow .rowmain b{ display:block; font-family:"Archivo",sans-serif; font-size:1.05rem; }
+.elrow .rowmain small{ color:var(--muted); }
+.elrow .rowmass{ font-family:"IBM Plex Mono",monospace; color:var(--muted); white-space:nowrap; }
+@media(max-width:560px){ .elrow .rowmass{ display:none; } .elrow{ gap:10px; } }
+
+/* Calculadora científica */
+.calc{ margin-top:44px; background:var(--surface); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); padding:26px 22px 22px; scroll-margin-top:90px; }
+.calc h2{ font-size:clamp(1.5rem,3.4vw,2rem); font-weight:900; text-align:center; }
+.calc .calc-sub{ color:var(--muted); text-align:center; margin:8px auto 0; max-width:56ch; }
+.calc-box{ max-width:520px; margin:22px auto 0; }
+.calc-display{ background:var(--surface2); border:1px solid var(--line); border-radius:16px; padding:14px 16px 12px; }
+.calc-display input{ width:100%; border:0; background:transparent; color:var(--ink); font-family:"IBM Plex Mono",monospace; font-size:1.35rem; font-weight:600; text-align:right; padding:2px 0; min-height:2.2rem; }
+.calc-display input:focus{ outline:none; }
+.calc-display input::placeholder{ color:var(--muted); }
+.calc-resultrow{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-height:2.4rem; }
+.calc-mode{ font-family:"IBM Plex Mono",monospace; font-size:.78rem; font-weight:600; color:var(--accent); letter-spacing:.06em; }
+.calc-result{ font-family:"IBM Plex Mono",monospace; font-size:1.7rem; font-weight:600; text-align:right; word-break:break-all; }
+.calc-result.err{ color:#c0392b; font-size:1.15rem; }
+@media(prefers-color-scheme:dark){ .calc-result.err{ color:#ff8a7a; } }
+.calc-tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.calc-tools button{ flex:1; min-height:44px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; font-weight:700; font-size:.88rem; cursor:pointer; font-family:inherit; padding:8px 6px; }
+.calc-tools button[aria-pressed="true"]{ background:var(--accent-soft); border-color:var(--accent); color:var(--ink); }
+.calc-keys{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:12px; }
+.calc-keys button{ min-height:54px; border:1px solid var(--line); background:var(--surface2); color:var(--ink); border-radius:13px; font-size:1.08rem; font-weight:700; cursor:pointer; font-family:inherit; padding:6px 2px; }
+.calc-keys button:active{ transform:translateY(1px); }
+.calc-keys button:focus-visible,.calc-tools button:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+.calc-keys .k-sci{ background:var(--accent-soft); font-size:.98rem; }
+.calc-keys .k-op{ color:var(--accent); font-size:1.2rem; }
+.calc-keys .k-eq{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-size:1.3rem; }
+.calc-keys .k-ac{ color:#c0392b; }
+@media(prefers-color-scheme:dark){ .calc-keys .k-ac{ color:#ff8a7a; } }
+.calc-consts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center; }
+.calc-consts span{ font-size:.85rem; font-weight:700; color:var(--muted); }
+.calc-consts button{ min-height:42px; border:1px dashed var(--line); background:transparent; color:var(--ink); border-radius:999px; padding:7px 14px; font-weight:700; font-size:.88rem; cursor:pointer; font-family:inherit; }
+.calc-history{ margin-top:16px; }
+.calc-history h3{ font-size:.95rem; margin-bottom:6px; }
+.calc-history ul{ list-style:none; margin:0; padding:0; }
+.calc-history li{ border-top:1px dashed var(--line); }
+.calc-history button{ width:100%; text-align:right; background:transparent; border:0; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:.92rem; padding:9px 4px; min-height:42px; cursor:pointer; word-break:break-all; }
+.calc-history button:hover{ color:var(--ink); }
+@media(max-width:900px){
+  .viewbox{ order:3; width:100%; }
+  .calc{ order:6; width:100%; margin-top:26px; padding:22px 14px 18px; }
+  .mobilebar a,.mobilebar button{ font-size:.68rem; }
+}
+</style>
+<style>
+/* ===== v7 — cada coisa na sua aba + centralização corrigida ===== */
+/* Nada pode estourar a largura da tela nem ficar projetado para a direita */
+html,body{ overflow-x:clip; max-width:100%; }
+.wrap{ width:100%; margin-left:auto; margin-right:auto; }
+.wrap>*,.tabpanel>*{ min-width:0; max-width:100%; }
+img,svg{ max-width:100%; }
+
+/* Abas: só a aba ativa aparece; a página do elemento é uma tela própria */
+.tabpanel[hidden]{ display:none!important; }
+body.elpage .tabpanel{ display:none!important; }
+body.elpage footer{ display:block; }
+.topnav a[aria-current="page"]{ background:var(--accent); color:var(--accent-ink); }
+.topnav a{ min-height:44px; align-items:center; }
+@media(max-width:900px){
+  .wrap{ display:block; }
+  #panel-tabela{ display:flex; flex-direction:column; }
+  #panel-tabela[hidden]{ display:none!important; }
+  #panel-tabela .elhead{ order:1; }
+  #panel-tabela .ptable-wrap,#panel-tabela .mlist,#panel-tabela .viewbox{ order:2; }
+  #panel-tabela #emptyMsg{ order:3; }
+  #panel-tabela .controls{ order:4; }
+  .calc,.index{ margin-top:22px; }
+}
+
+/* Página do elemento: cartão centrado, conteúdo sempre dentro da tela */
+body.elpage .wrap{ max-width:880px; }
+.detail{ width:100%; max-width:880px; margin-left:auto; margin-right:auto; min-width:0; }
+.detail-head{ grid-template-columns:minmax(0,1fr); }
+.bigcell,.detail-title,.detail-body{ min-width:0; max-width:100%; }
+.detail-title p,.detail-body p{ width:100%; }
+.linkbox{ min-width:0; max-width:100%; }
+.linkbox>div{ min-width:0; }
+.linkbox code{ overflow-wrap:anywhere; }
+.atomgrid{ grid-template-columns:minmax(0,430px) minmax(0,1fr); justify-items:stretch; justify-content:center; width:100%; }
+.atomgrid>div{ min-width:0; width:100%; }
+@media(max-width:860px){
+  .atomgrid{ grid-template-columns:minmax(0,1fr); max-width:560px; margin-left:auto; margin-right:auto; }
+}
+.atomstage{ width:100%; max-width:100%; margin-left:auto; margin-right:auto; min-width:0; }
+.atom{ width:min(400px,100%); }
+.shellrow{ width:100%; max-width:520px; margin-left:auto; margin-right:auto; }
+.shellbar{ min-width:0; }
+.shellcount{ white-space:normal; text-align:right; }
+.shellcap{ white-space:normal; text-align:right; }
+@media(max-width:480px){
+  .shellrow{ gap:8px; }
+  .shellname{ width:32px; height:32px; }
+  .shellcount{ font-size:.88rem; }
+  .shellcap{ font-size:.76rem; }
+  .detail-body{ padding-left:16px; padding-right:16px; }
+}
+.distline{ width:100%; max-width:520px; }
+.distline span{ overflow-wrap:anywhere; }
+.props{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(min-width:700px){ .props{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.prop{ min-width:0; }
+.prop dd{ overflow-wrap:anywhere; }
+.secgrid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:860px){ .secgrid{ grid-template-columns:minmax(0,1fr); } }
+.secgrid>div{ min-width:0; }
+.curio{ max-width:100%; }
+
+/* Grades, linhas e tabelas também contidas */
+@media(max-width:900px){ .mlist,.classgrid,.gradegrid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.classgrid,.gradegrid{ grid-template-columns:repeat(auto-fill,minmax(min(104px,100%),1fr)); }
+.el,.elrow{ min-width:0; max-width:100%; }
+.elrow .rowmain{ overflow-wrap:anywhere; }
+.index table{ table-layout:fixed; }
+.index td,.index th{ overflow-wrap:anywhere; }
+.index code{ overflow-wrap:anywhere; }
+.calc-box{ width:100%; min-width:0; }
+.calc-keys{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+.calc-keys button,.calc-tools button{ min-width:0; }
+.viewswitch button{ min-width:0; }
+.controls{ width:100%; }
+.topbar-in{ width:100%; min-width:0; }
+.logo{ min-width:0; }
+.logo-text{ min-width:0; }
+@media(max-width:400px){
+  .logo-text strong{ font-size:.86rem; white-space:normal; line-height:1.15; }
+  .topnav .tn-pill{ font-size:.72rem; padding:6px 9px; }
+}
+
+/* Aba Sobre */
+.about{ max-width:880px; margin:0 auto; }
+.about .hero{ padding-top:30px; }
+@media(max-width:900px){
+  .about .hero{ padding-top:20px; }
+  .about .hero h1{ font-size:2rem; }
+  .about .hero p.lead{ display:block; -webkit-line-clamp:unset; font-size:1rem; }
+  .about .hero-meta{ display:flex; }
+}
+.about-block{ margin-top:34px; text-align:center; }
+.about-block h2{ font-size:clamp(1.4rem,3.4vw,1.9rem); font-weight:900; }
+.about-block>p{ color:var(--muted); max-width:68ch; margin:12px auto 0; }
+.team{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px; text-align:center; }
+@media(max-width:760px){ .team{ grid-template-columns:minmax(0,1fr); max-width:460px; margin-left:auto; margin-right:auto; } }
+.person{ background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:24px 18px 20px; min-width:0; }
+.person .avatar{ width:58px; height:58px; margin:0 auto 12px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-family:"Archivo",sans-serif; font-weight:900; font-size:1.15rem; }
+.person h3{ font-size:1.08rem; line-height:1.25; }
+.person .role{ display:block; margin-top:6px; font-size:.78rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); }
+.person p{ color:var(--muted); font-size:.94rem; margin:10px 0 0; }
+.about-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
+.about-links a{ display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:11px 20px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-weight:800; text-decoration:none; }
+.about-links a:first-child{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+
+/* Barra inferior = abas, com a aba atual destacada */
+.mobilebar{ padding:8px 8px max(8px,env(safe-area-inset-bottom)); }
+.mobilebar a,.mobilebar button{ min-width:0; padding-left:2px; padding-right:2px; }
+.mobilebar .mb-el{ display:none; }
+body.elpage .mobilebar .mb-home{ display:none; }
+body.elpage .mobilebar .mb-el{ display:flex; }
+.mobilebar a[aria-current="page"]{ background:var(--accent-soft); color:var(--accent); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="#tabela" aria-label="Tabela Periódica Interativa — aba da tabela">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="4.6" fill="currentColor"/>
+          <ellipse cx="24" cy="24" rx="20" ry="8" stroke="currentColor" stroke-width="2.4"/>
+          <ellipse cx="24" cy="24" rx="20" ry="8" stroke="currentColor" stroke-width="2.4" transform="rotate(60 24 24)"/>
+          <ellipse cx="24" cy="24" rx="20" ry="8" stroke="currentColor" stroke-width="2.4" transform="rotate(120 24 24)"/>
+          <circle cx="44" cy="24" r="3" fill="currentColor"/>
+          <circle cx="14" cy="6.7" r="3" fill="currentColor"/>
+          <circle cx="14" cy="41.3" r="3" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="logo-text"><strong>Tabela Periódica Interativa</strong><small>Projeto de Extensão · Química · UESB</small></span>
+    </a>
+    <nav class="topnav" aria-label="Navegação principal">
+      <a href="#tabela" data-nav="tabela">Tabela</a>
+      <a href="#calculadora" data-nav="calculadora">Calculadora</a>
+      <a href="#indice" data-nav="indice">QR codes</a>
+      <a href="#sobre" data-nav="sobre">Sobre</a>
+      <span class="tn-pill">118 elementos</span>
+    </nav>
+  </div>
+</header>
+<div class="wrap">
+
+  <div class="tabpanel" id="panel-tabela" data-panel="tabela">
+  <div class="controls" role="region" aria-label="Busca e filtros">
+    <div class="searchrow">
+      <input type="search" id="q" placeholder="Buscar por nome, símbolo ou número… ex.: ferro, Fe, 26" aria-label="Buscar elemento">
+      <select id="stateFilter" aria-label="Filtrar por estado físico">
+        <option value="">Todos os estados</option><option value="Sólido">Sólidos</option><option value="Líquido">Líquidos</option><option value="Gasoso">Gasosos</option><option value="Desconhecido">Desconhecidos / sintéticos</option>
+      </select>
+    </div>
+    <div class="legend" id="legend" aria-label="Filtrar por categoria"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+
+  <div class="elhead" id="elementos"><h2 id="elheadTitle">Os 118 elementos</h2><p>Toque em um elemento para abrir a página dele — com o átomo animado, as propriedades, a história e as curiosidades.</p>
+    <div class="viewswitch" role="group" aria-label="Como mostrar os elementos">
+      <button type="button" data-view="tabela" aria-pressed="true">Tabela</button>
+      <button type="button" data-view="classe" aria-pressed="false">Por classe</button>
+      <button type="button" data-view="grade" aria-pressed="false">Grade</button>
+      <button type="button" data-view="lista" aria-pressed="false">Em linha</button>
+    </div>
+  </div>
+  <div class="ptable-wrap"><div class="ptable" id="ptable" aria-label="Tabela periódica"></div></div>
+  <div class="mlist" id="mlist" aria-label="Lista de elementos"></div>
+  <div class="viewbox" id="viewClasse" aria-label="Elementos separados por classe"></div>
+  <div class="viewbox" id="viewGrade" aria-label="Elementos em grade, em ordem de número atômico"></div>
+  <div class="viewbox" id="viewLista" aria-label="Elementos em linha, um por linha"></div>
+  <p class="empty" id="emptyMsg" hidden>Nenhum elemento encontrado com esse critério. Tente outro nome ou limpe os filtros.</p>
+
+  </div>
+
+  <section class="detail" id="detalhe" aria-live="polite"></section>
+
+  <section class="calc tabpanel" id="calculadora" data-panel="calculadora" aria-label="Calculadora científica" hidden>
+    <h2>Calculadora científica</h2>
+    <p class="calc-sub">Trigonométricas, logaritmos, potências, fatorial e constantes — para as contas de laboratório, de prova e do dia a dia.</p>
+    <div class="calc-box">
+      <div class="calc-display">
+        <input id="calcExpr" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Expressão da calculadora">
+        <div class="calc-resultrow"><span class="calc-mode" id="calcModeLabel">DEG</span><span class="calc-result" id="calcResult" aria-live="polite"></span></div>
+      </div>
+      <div class="calc-tools">
+        <button type="button" id="calcDeg" aria-pressed="true" title="Alternar entre graus e radianos">DEG</button>
+        <button type="button" id="calcInv" aria-pressed="false" title="Funções inversas">INV</button>
+        <button type="button" id="calcCopy">Copiar resultado</button>
+      </div>
+      <div class="calc-keys" id="calcKeys"></div>
+      <div class="calc-consts">
+        <span>Constantes:</span>
+        <button type="button" data-ins="6,02214076×10^23" title="Constante de Avogadro">Nₐ</button>
+        <button type="button" data-ins="8,314" title="Constante dos gases (J/mol·K)">R</button>
+        <button type="button" data-ins="2,99792458×10^8" title="Velocidade da luz (m/s)">c</button>
+        <button type="button" data-ins="6,62607015×10^(-34)" title="Constante de Planck (J·s)">h</button>
+        <button type="button" data-ins="1,602176634×10^(-19)" title="Carga elementar (C)">e⁻</button>
+      </div>
+      <div class="calc-history" id="calcHistoryBox" hidden>
+        <h3>Contas recentes</h3>
+        <ul id="calcHistory"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="index tabpanel" id="indice" data-panel="indice" hidden>
+    <h2>Índice de links diretos para os QR codes</h2>
+    <p>Para produzir cada QR code do painel, use o endereço desta página seguido do código do elemento. Exemplo: para o oxigênio, o QR code deve apontar para o endereço da página + <code>#oxigenio</code>. A lista completa está abaixo.</p>
+    <details><summary>Ver os 118 códigos de link</summary><div id="indexTable"></div></details>
+  </section>
+
+  <section class="about tabpanel" id="sobre" data-panel="sobre" aria-label="Sobre o projeto" hidden>
+  <header class="hero">
+    <p class="eyebrow">Projeto de extensão · Química · UESB</p>
+    <h1>Tabela Periódica Interativa</h1>
+    <p class="lead">Cada casa do painel 3D exposto na escola tem um QR code que leva direto à página do elemento: modelo atômico animado com as camadas eletrônicas e os elétrons em órbita, propriedades químicas, história, curiosidades e onde ele aparece no seu dia a dia.</p>
+    <div class="hero-meta">
+      <span class="pill"><strong>118</strong>&nbsp;elementos</span>
+      <span class="pill"><strong>118</strong>&nbsp;páginas individuais</span>
+      <span class="pill"><strong>1 link direto</strong>&nbsp;por elemento — ex.: <span style="font-family:'IBM Plex Mono',monospace">#oxigenio</span></span>
+    </div>
+    <div class="how">
+      <div><b>Passo 1 · Escaneie o QR code</b><span>No painel, aponte a câmera para o QR code da casa do elemento.</span></div>
+      <div><b>Passo 2 · Abra a página do elemento</b><span>O link abre direto na página daquele elemento, com o átomo animado, dados, história e curiosidades.</span></div>
+      <div><b>Passo 3 · Explore os vizinhos</b><span>Volte à tabela, use a busca ou navegue entre os elementos anterior e seguinte.</span></div>
+    </div>
+  </header>
+
+    <div class="about-block">
+      <h2>O projeto</h2>
+      <p>Este site faz parte de um projeto de extensão do curso de Química da UESB: um painel 3D grande da tabela periódica, feito para ser exposto em uma escola pública. A ideia é tirar a tabela da parede e da decoreba — cada casa do painel tem um QR code, e ao apontar a câmera do celular para ele, o estudante abre direto a página daquele elemento.</p>
+      <p>Na página de cada um dos 118 elementos dá para ver o modelo atômico animado, com as camadas eletrônicas e os elétrons em órbita, além das propriedades químicas, da história da descoberta, de curiosidades e de onde o elemento aparece no dia a dia. Assim, o painel físico e o celular trabalham juntos: um mostra onde o elemento mora na tabela, o outro conta a história dele.</p>
+    </div>
+
+    <div class="about-block">
+      <h2>Quem faz o projeto</h2>
+      <div class="team">
+        <div class="person">
+          <span class="avatar" aria-hidden="true">BY</span>
+          <h3>Brenno Yves Moura Gonçalves</h3>
+          <span class="role">Estudante de Química · UESB</span>
+          <p>Responsável pelas páginas dos elementos acessadas pelos QR codes do painel — é a parte digital do projeto, esta que você está usando agora.</p>
+        </div>
+        <div class="person">
+          <span class="avatar" aria-hidden="true">L</span>
+          <h3>Liliane</h3>
+          <span class="role">Equipe do projeto</span>
+          <p>Integrante da equipe na construção do painel 3D da tabela periódica que será exposto na escola.</p>
+        </div>
+        <div class="person">
+          <span class="avatar" aria-hidden="true">SA</span>
+          <h3>Profa. Dra. Sulene Alves Araújo</h3>
+          <span class="role">Professora</span>
+          <p>Professora que acompanha o desenvolvimento do projeto junto à equipe.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-block">
+      <h2>Explore o site</h2>
+      <p>Cada parte tem o seu lugar: a tabela com os 118 elementos, a calculadora científica para as contas de laboratório e de prova, e o índice com os códigos de link de cada QR code do painel.</p>
+      <div class="about-links">
+        <a href="#tabela">Ver a tabela</a>
+        <a href="#calculadora">Calculadora científica</a>
+        <a href="#indice">Índice dos QR codes</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Projeto do painel 3D da tabela periódica — curso de Química da UESB, para exposição em escola pública. Brenno Yves Moura Gonçalves, Liliane e Profa. Dra. Sulene Alves Araújo. Dados de referência: valores consagrados da tabela periódica (IUPAC); massas atômicas entre colchetes indicam o isótopo mais estável de elementos sem isótopos estáveis.</p>
+  </footer>
+</div>
+
+<script>
+var CATS={
+ alcalino:{label:"Metal alcalino",cls:"cat-alcalino"},
+ alcalinoterroso:{label:"Metal alcalino-terroso",cls:"cat-alcalinoterroso"},
+ transicao:{label:"Metal de transição",cls:"cat-transicao"},
+ postransicao:{label:"Metal pós-transição",cls:"cat-postransicao"},
+ metaloide:{label:"Metaloide",cls:"cat-metaloide"},
+ naometal:{label:"Não metal",cls:"cat-naometal"},
+ halogenio:{label:"Halogênio",cls:"cat-halogenio"},
+ gasnobre:{label:"Gás nobre",cls:"cat-gasnobre"},
+ lantanideo:{label:"Lantanídeo",cls:"cat-lantanideo"},
+ actinideo:{label:"Actinídeo",cls:"cat-actinideo"},
+ desconhecido:{label:"Propriedades desconhecidas",cls:"cat-desconhecido"}
+};
+/* n, simbolo, nome, slug, massa, categoria, grupo, periodo, coluna, linha, config, estado, densidade, fusao, ebulicao, ano, historia, usos */
+var E=[
+[1,"H","Hidrogênio","hidrogenio","1,008","naometal",1,1,1,1,"1s¹","Gasoso","0,00009 g/cm³","−259 °C","−253 °C","1766","Reconhecido por Henry Cavendish em 1766 e nomeado por Antoine Lavoisier: do grego, 'gerador de água', porque forma água ao queimar.","Combustível de foguetes, produção de amônia para fertilizantes e o elemento mais abundante do universo — é o combustível das estrelas."],
+[2,"He","Hélio","helio","4,003","gasnobre",18,1,18,1,"1s²","Gasoso","0,00018 g/cm³","−272 °C","−269 °C","1868","Detectado primeiro no Sol, em 1868, pela luz do eclipse — só 27 anos depois foi encontrado na Terra. Seu nome vem de 'helios', Sol em grego.","Encher balões e dirigíveis, resfriar ímãs de ressonância magnética e proteger soldas. É o segundo elemento mais abundante do universo."],
+[3,"Li","Lítio","litio","6,94","alcalino",1,2,1,2,"[He] 2s¹","Sólido","0,53 g/cm³","181 °C","1.342 °C","1817","Descoberto em 1817 por Johan August Arfwedson em um mineral sueco. O nome vem de 'lithos' (pedra), porque foi achado em rochas.","Baterias recarregáveis de celulares e carros elétricos e medicamentos estabilizadores de humor. É o metal mais leve que existe."],
+[4,"Be","Berílio","berilio","9,012","alcalinoterroso",2,2,2,2,"[He] 2s²","Sólido","1,85 g/cm³","1.287 °C","2.470 °C","1798","Identificado em 1798 por Louis-Nicolas Vauquelin no mineral berilo — o mesmo da esmeralda e da água-marinha.","Ligas leves e rígidas para aviação e satélites e janelas de tubos de raios X. Seus compostos são tóxicos e exigem cuidado."],
+[5,"B","Boro","boro","10,81","metaloide","13",2,13,2,"[He] 2s² 2p¹","Sólido","2,34 g/cm³","2.075 °C","4.000 °C","1808","Isolado em 1808 por Humphry Davy e, independentemente, por Gay-Lussac e Thénard. Compostos de boro (bórax) já eram usados desde a Antiguidade.","Vidro borossilicato (pirex), detergentes, fertilizantes e placas resistentes. Essencial em pequenas quantidades para as plantas."],
+[6,"C","Carbono","carbono","12,011","naometal",14,2,14,2,"[He] 2s² 2p²","Sólido","2,27 g/cm³","3.550 °C (sublima)","4.827 °C","Antiguidade","Conhecido desde a pré-história como carvão. É o elemento da química orgânica: forma mais compostos que todos os outros juntos.","Base de toda a vida conhecida, do grafite do lápis ao diamante, além de aço, plásticos e filtros de água."],
+[7,"N","Nitrogênio","nitrogenio","14,007","naometal",15,2,15,2,"[He] 2s² 2p³","Gasoso","0,00125 g/cm³","−210 °C","−196 °C","1772","Descoberto em 1772 por Daniel Rutherford, que o chamou de 'ar nocivo' porque não sustentava a vida nem a combustão.","Compõe 78% do ar. Essencial para proteínas e DNA, fertilizantes e para conservar alimentos em embalagens."],
+[8,"O","Oxigênio","oxigenio","15,999","naometal",16,2,16,2,"[He] 2s² 2p⁴","Gasoso","0,00143 g/cm³","−219 °C","−183 °C","1774","Descoberto por Joseph Priestley e Carl Scheele na década de 1770 e explicado por Lavoisier, que derrubou a teoria do flogisto.","Respiração, combustão, hospitais, siderurgia e tratamento de água. É o elemento mais abundante da crosta terrestre."],
+[9,"F","Flúor","fluor","18,998","halogenio",17,2,17,2,"[He] 2s² 2p⁵","Gasoso","0,0017 g/cm³","−220 °C","−188 °C","1886","Isolado só em 1886 por Henri Moissan, após décadas de tentativas que feriram vários químicos — é o elemento mais reativo de todos.","Pasta de dente (fluoreto protege o esmalte), antiaderentes como o teflon e tratamento de água."],
+[10,"Ne","Neônio","neonio","20,180","gasnobre",18,2,18,2,"[He] 2s² 2p⁶","Gasoso","0,0009 g/cm³","−249 °C","−246 °C","1898","Descoberto em 1898 por William Ramsay e Morris Travers; o nome significa 'novo' em grego.","Letreiros luminosos (brilho vermelho-alaranjado), lasers e indicadores de alta tensão."],
+[11,"Na","Sódio","sodio","22,990","alcalino",1,3,1,3,"[Ne] 3s¹","Sólido","0,97 g/cm³","98 °C","883 °C","1807","Isolado em 1807 por Humphry Davy com eletrólise da soda cáustica — um dos primeiros triunfos da eletroquímica.","Sal de cozinha (com o cloro), sabões, lâmpadas de vapor de sódio e essencial ao funcionamento dos nervos."],
+[12,"Mg","Magnésio","magnesio","24,305","alcalinoterroso",2,3,2,3,"[Ne] 3s²","Sólido","1,74 g/cm³","650 °C","1.090 °C","1755","Reconhecido por Joseph Black em 1755 e isolado por Davy em 1808. O nome vem da região de Magnésia, na Grécia.","Ligas leves, rodas e estruturas, fogos de artifício (chama branca intensa) e é o átomo central da clorofila."],
+[13,"Al","Alumínio","aluminio","26,982","postransicao",13,3,13,3,"[Ne] 3s² 3p¹","Sólido","2,70 g/cm³","660 °C","2.519 °C","1825","Isolado em 1825 por Hans Christian Ørsted. Já foi mais valioso que o ouro: Napoleão III servia banquetes em pratos de alumínio.","Panelas, latas, aviões, esquadrias e linhas de transmissão. É o metal mais abundante da crosta terrestre."],
+[14,"Si","Silício","silicio","28,085","metaloide",14,3,14,3,"[Ne] 3s² 3p²","Sólido","2,33 g/cm³","1.414 °C","3.265 °C","1824","Isolado em 1824 por Jöns Jacob Berzelius. O nome vem de 'silex', pedra/pederneira em latim.","Chips de computador, células solares, vidro e silicone. Deu nome ao Vale do Silício."],
+[15,"P","Fósforo","fosforo","30,974","naometal",15,3,15,3,"[Ne] 3s² 3p³","Sólido","1,82 g/cm³","44 °C","280 °C","1669","Descoberto em 1669 pelo alquimista Hennig Brand, que buscava ouro na urina e obteve uma substância que brilhava no escuro.","Fertilizantes, fósforos de segurança, ossos e dentes, DNA e ATP — a 'moeda de energia' das células."],
+[16,"S","Enxofre","enxofre","32,06","naometal",16,3,16,3,"[Ne] 3s² 3p⁴","Sólido","2,07 g/cm³","115 °C","445 °C","Antiguidade","Conhecido desde a Antiguidade e citado como 'pedra que queima'. Foi um dos elementos dos alquimistas.","Ácido sulfúrico (o produto químico mais fabricado do mundo), vulcanização da borracha, fungicidas e pólvora."],
+[17,"Cl","Cloro","cloro","35,45","halogenio",17,3,17,3,"[Ne] 3s² 3p⁵","Gasoso","0,0032 g/cm³","−101 °C","−34 °C","1774","Descoberto por Carl Scheele em 1774 e reconhecido como elemento por Davy em 1810. O nome descreve sua cor verde-amarelada.","Desinfecção de água de piscinas e abastecimento, alvejantes, PVC e sal de cozinha (com o sódio)."],
+[18,"Ar","Argônio","argonio","39,948","gasnobre",18,3,18,3,"[Ne] 3s² 3p⁶","Gasoso","0,00178 g/cm³","−189 °C","−186 °C","1894","Descoberto em 1894 por Lord Rayleigh e William Ramsay no ar. O nome significa 'preguiçoso', porque quase não reage.","Lâmpadas, soldagem protegida, conservação de documentos históricos e é o terceiro gás mais abundante do ar."],
+[19,"K","Potássio","potassio","39,098","alcalino",1,4,1,4,"[Ar] 4s¹","Sólido","0,86 g/cm³","64 °C","759 °C","1807","Isolado por Davy em 1807, a partir da potassa. O símbolo K vem de 'kalium', do árabe para cinzas de plantas.","Fertilizantes, bananas e função muscular e nervosa. Reage violentamente com água."],
+[20,"Ca","Cálcio","calcio","40,078","alcalinoterroso",2,4,2,4,"[Ar] 4s²","Sólido","1,55 g/cm³","842 °C","1.484 °C","1808","Isolado por Davy em 1808. Compostos como a cal já eram usados em construções desde o Egito Antigo.","Ossos e dentes, cimento, giz, leite e derivados. É o mineral mais abundante do corpo humano."],
+[21,"Sc","Escândio","escandio","44,956","transicao",3,4,3,4,"[Ar] 3d¹ 4s²","Sólido","2,99 g/cm³","1.541 °C","2.836 °C","1879","Descoberto em 1879 por Lars Fredrik Nilson e batizado em homenagem à Escandinávia. Mendeleev já havia previsto sua existência.","Ligas leves para bicicletas e material esportivo e lâmpadas de alta intensidade."],
+[22,"Ti","Titânio","titanio","47,867","transicao",4,4,4,4,"[Ar] 3d² 4s²","Sólido","4,51 g/cm³","1.668 °C","3.287 °C","1791","Descoberto em 1791 por William Gregor e nomeado em referência aos Titãs da mitologia grega, pela sua resistência.","Aviões, implantes e próteses (não é rejeitado pelo corpo), óculos e pigmento branco de tintas (TiO₂)."],
+[23,"V","Vanádio","vanadio","50,942","transicao",5,4,5,4,"[Ar] 3d³ 4s²","Sólido","6,11 g/cm³","1.910 °C","3.407 °C","1801","Descoberto em 1801 por Andrés Manuel del Río e redescoberto em 1830; nomeado em homenagem a Vanadis, deusa nórdica da beleza, pelas cores de seus compostos.","Aços especiais para ferramentas e molas, catalisadores e baterias de fluxo."],
+[24,"Cr","Cromo","cromo","51,996","transicao",6,4,6,4,"[Ar] 3d⁵ 4s¹","Sólido","7,19 g/cm³","1.907 °C","2.671 °C","1797","Descoberto por Vauquelin em 1797. O nome vem de 'chroma' (cor), porque seus compostos são intensamente coloridos.","Aço inoxidável, cromados brilhantes, pigmentos e curtimento de couro."],
+[25,"Mn","Manganês","manganes","54,938","transicao",7,4,7,4,"[Ar] 3d⁵ 4s²","Sólido","7,21 g/cm³","1.246 °C","2.061 °C","1774","Isolado por Johan Gottlieb Gahn em 1774. Seus minerais já coloriam vidros e pinturas rupestres.","Aço (quase toda a produção vai para ele), pilhas comuns e ligas de alumínio."],
+[26,"Fe","Ferro","ferro","55,845","transicao",8,4,8,4,"[Ar] 3d⁶ 4s²","Sólido","7,87 g/cm³","1.538 °C","2.862 °C","Antiguidade","Usado há mais de 5 mil anos; deu nome a uma era da humanidade, a Idade do Ferro. É o elemento mais comum da Terra como um todo.","Construção, aço, ferramentas, transporte e o centro das hemoglobinas que carregam oxigênio no sangue."],
+[27,"Co","Cobalto","cobalto","58,933","transicao",9,4,9,4,"[Ar] 3d⁷ 4s²","Sólido","8,90 g/cm³","1.495 °C","2.927 °C","1735","Descoberto por Georg Brandt em 1735. Mineiros alemães chamavam seus minérios de 'kobold' (duende), porque eram difíceis e tóxicos.","Baterias, ímãs potentes, pigmento azul intenso e vitamina B12 (tem um átomo de cobalto no centro)."],
+[28,"Ni","Níquel","niquel","58,693","transicao",10,4,10,4,"[Ar] 3d⁸ 4s²","Sólido","8,91 g/cm³","1.455 °C","2.913 °C","1751","Descoberto por Axel Cronstedt em 1751 em um mineral que os mineiros chamavam de 'kupfernickel' — 'cobre do diabo', porque parecia cobre mas não rendia o metal.","Moedas, aço inoxidável, baterias recarregáveis e bijuterias (pode causar alergia em algumas pessoas)."],
+[29,"Cu","Cobre","cobre","63,546","transicao",11,4,11,4,"[Ar] 3d¹⁰ 4s¹","Sólido","8,96 g/cm³","1.085 °C","2.562 °C","Antiguidade","Um dos primeiros metais usados pelo ser humano, há cerca de 10 mil anos. O símbolo Cu vem de 'cuprum', da ilha de Chipre.","Fios e cabos elétricos, encanamentos, moedas e motores. Excelente condutor de eletricidade e calor."],
+[30,"Zn","Zinco","zinco","65,38","transicao",12,4,12,4,"[Ar] 3d¹⁰ 4s²","Sólido","7,13 g/cm³","420 °C","907 °C","1746","Isolado por Andreas Marggraf em 1746, embora o latão (liga com cobre) fosse conhecido desde a Antiguidade.","Galvanização contra ferrugem, pilhas, latão, protetor solar (ZnO) e nutriente essencial."],
+[31,"Ga","Gálio","galio","69,723","postransicao",13,4,13,4,"[Ar] 3d¹⁰ 4s² 4p¹","Sólido","5,91 g/cm³","30 °C","2.204 °C","1875","Descoberto em 1875 por Paul-Émile Lecoq de Boisbaudran e nomeado em homenagem à França (Gallia). Mendeleev previra suas propriedades.","LEDs, lasers, chips e termômetros sem mercúrio. Derrete na mão: seu ponto de fusão é só 30 °C."],
+[32,"Ge","Germânio","germanio","72,630","metaloide",14,4,14,4,"[Ar] 3d¹⁰ 4s² 4p²","Sólido","5,32 g/cm³","938 °C","2.833 °C","1886","Descoberto em 1886 por Clemens Winkler e nomeado em homenagem à Alemanha. Foi outra previsão certeira de Mendeleev.","Fibra óptica, células solares, detectores infravermelhos e os primeiros transistores."],
+[33,"As","Arsênio","arsenio","74,922","metaloide",15,4,15,4,"[Ar] 3d¹⁰ 4s² 4p³","Sólido","5,73 g/cm³","817 °C (sublima)","616 °C","≈1250","Isolado por volta de 1250 por Alberto Magno. Ficou famoso como veneno em histórias de crimes — e hoje é detectado com facilidade pela química forense.","Semicondutores (arseneto de gálio) e, historicamente, pigmentos e venenos. Muito tóxico."],
+[34,"Se","Selênio","selenio","78,971","naometal",16,4,16,4,"[Ar] 3d¹⁰ 4s² 4p⁴","Sólido","4,81 g/cm³","221 °C","685 °C","1817","Descoberto por Berzelius em 1817 e nomeado em homenagem à Lua (Selene), por ser vizinho do telúrio (Terra).","Fotocopiadoras antigas, células solares, xampus anticaspa e nutriente essencial em doses mínimas."],
+[35,"Br","Bromo","bromo","79,904","halogenio",17,4,17,4,"[Ar] 3d¹⁰ 4s² 4p⁵","Líquido","3,11 g/cm³","−7 °C","59 °C","1826","Descoberto em 1826 por Antoine Balard em águas salgadas. O nome vem de 'bromos' — mau cheiro —, e ele faz jus ao nome.","Retardantes de chama e antigos aditivos de gasolina. É um dos dois únicos elementos líquidos à temperatura ambiente."],
+[36,"Kr","Criptônio","criptonio","83,798","gasnobre",18,4,18,4,"[Ar] 3d¹⁰ 4s² 4p⁶","Gasoso","0,00375 g/cm³","−157 °C","−153 °C","1898","Descoberto por Ramsay e Travers em 1898; o nome significa 'oculto' em grego, porque estava escondido no ar líquido.","Lâmpadas potentes de estúdio e aeroportos, lasers e isolamento de vidros duplos."],
+[37,"Rb","Rubídio","rubidio","85,468","alcalino",1,5,1,5,"[Kr] 5s¹","Sólido","1,53 g/cm³","39 °C","688 °C","1861","Descoberto em 1861 por Bunsen e Kirchhoff pela espectroscopia — o nome celebra as linhas vermelhas ('rubidus') do seu espectro.","Relógios atômicos, pesquisa em física e vidros especiais."],
+[38,"Sr","Estrôncio","estroncio","87,62","alcalinoterroso",2,5,2,5,"[Kr] 5s²","Sólido","2,64 g/cm³","777 °C","1.382 °C","1790","Identificado em 1790 em um mineral da vila escocesa de Strontian, que lhe deu o nome.","Fogos de artifício vermelhos, ímãs de cerâmica e vidros de telas."],
+[39,"Y","Ítrio","itrio","88,906","transicao",3,5,3,5,"[Kr] 4d¹ 5s²","Sólido","4,47 g/cm³","1.526 °C","3.338 °C","1794","Descoberto em 1794 a partir de um mineral da vila sueca de Ytterby — a mesma que nomeou outros três elementos.","LEDs e fósforos de telas, lasers cirúrgicos e supercondutores."],
+[40,"Zr","Zircônio","zirconio","91,224","transicao",4,5,4,5,"[Kr] 4d² 5s²","Sólido","6,52 g/cm³","1.855 °C","4.409 °C","1789","Identificado por Martin Klaproth em 1789 no mineral zircão, conhecido desde a Antiguidade.","Revestimento de reatores nucleares, cerâmicas dentárias e joias (zircônia cúbica imita o diamante)."],
+[41,"Nb","Nióbio","niobio","92,906","transicao",5,5,5,5,"[Kr] 4d⁴ 5s¹","Sólido","8,57 g/cm³","2.477 °C","4.744 °C","1801","Descoberto em 1801 por Charles Hatchett. O nome homenageia Níobe, filha de Tântalo na mitologia — vizinho dele na tabela. O Brasil detém a maior parte das reservas mundiais.","Aços de gasodutos e estruturas, ímãs supercondutores de aceleradores e ressonância magnética."],
+[42,"Mo","Molibdênio","molibdenio","95,95","transicao",6,5,6,5,"[Kr] 4d⁵ 5s¹","Sólido","10,28 g/cm³","2.623 °C","4.639 °C","1781","Identificado por Scheele e isolado por Peter Hjelm em 1781. O nome vem de 'molybdos' (chumbo), pela semelhança dos minérios.","Aços resistentes, catalisadores e enzimas essenciais a plantas e animais."],
+[43,"Tc","Tecnécio","tecnecio","[98]","transicao",7,5,7,5,"[Kr] 4d⁵ 5s²","Sólido","11 g/cm³","2.157 °C","4.265 °C","1937","Produzido artificialmente em 1937 por Carlo Perrier e Emilio Segrè — o primeiro elemento criado em laboratório. O nome significa 'artificial'.","Exames de medicina nuclear (cintilografias): seu isótopo Tc-99m é o radiofármaco mais usado do mundo."],
+[44,"Ru","Rutênio","rutenio","101,07","transicao",8,5,8,5,"[Kr] 4d⁷ 5s¹","Sólido","12,45 g/cm³","2.334 °C","4.150 °C","1844","Descoberto em 1844 por Karl Klaus e nomeado em homenagem à Rússia (Ruthenia).","Contatos elétricos resistentes, catalisadores e células solares experimentais."],
+[45,"Rh","Ródio","rodio","102,91","transicao",9,5,9,5,"[Kr] 4d⁸ 5s¹","Sólido","12,41 g/cm³","1.964 °C","3.695 °C","1803","Descoberto por William Wollaston em 1803; o nome vem de 'rhodon' (rosa), pela cor de seus sais.","Catalisadores de carros e banho brilhante de joias. É um dos metais mais raros e caros do mundo."],
+[46,"Pd","Paládio","paladio","106,42","transicao",10,5,10,5,"[Kr] 4d¹⁰","Sólido","12,02 g/cm³","1.555 °C","2.963 °C","1803","Descoberto por Wollaston em 1803 e nomeado em homenagem ao asteroide Palas, recém-descoberto.","Catalisadores automotivos, joalheria (ouro branco) e purificação de hidrogênio."],
+[47,"Ag","Prata","prata","107,87","transicao",11,5,11,5,"[Kr] 4d¹⁰ 5s¹","Sólido","10,49 g/cm³","962 °C","2.162 °C","Antiguidade","Conhecida desde a Antiguidade; o símbolo Ag vem de 'argentum'. Foi moeda, joia e símbolo de riqueza em todas as civilizações.","Joias, eletrônicos (é o melhor condutor elétrico), espelhos, fotografia antiga e moedas."],
+[48,"Cd","Cádmio","cadmio","112,41","transicao",12,5,12,5,"[Kr] 4d¹⁰ 5s²","Sólido","8,65 g/cm³","321 °C","767 °C","1817","Descoberto em 1817 por Friedrich Stromeyer como impureza em minérios de zinco.","Baterias recarregáveis antigas, pigmentos amarelos e painéis solares de filme fino. É tóxico e seu uso vem sendo reduzido."],
+[49,"In","Índio","indio","114,82","postransicao",13,5,13,5,"[Kr] 4d¹⁰ 5s² 5p¹","Sólido","7,31 g/cm³","157 °C","2.072 °C","1863","Descoberto em 1863 pela cor índigo de suas linhas espectrais, que lhe deu o nome.","Telas sensíveis ao toque (óxido de índio e estanho, transparente e condutor) e soldas de baixo ponto de fusão."],
+[50,"Sn","Estanho","estanho","118,71","postransicao",14,5,14,5,"[Kr] 4d¹⁰ 5s² 5p²","Sólido","7,29 g/cm³","232 °C","2.602 °C","Antiguidade","Conhecido desde a Antiguidade: com o cobre forma o bronze, que nomeou a Idade do Bronze.","Soldas de eletrônica, revestimento de latas de alimentos e bronze."],
+[51,"Sb","Antimônio","antimonio","121,76","metaloide",15,5,15,5,"[Kr] 4d¹⁰ 5s² 5p³","Sólido","6,69 g/cm³","631 °C","1.587 °C","Antiguidade","Usado desde o Egito Antigo como cosmético para os olhos (kohl). O símbolo Sb vem de 'stibium'.","Retardantes de chama, ligas para baterias e semicondutores."],
+[52,"Te","Telúrio","telurio","127,60","metaloide",16,5,16,5,"[Kr] 4d¹⁰ 5s² 5p⁴","Sólido","6,24 g/cm³","450 °C","988 °C","1783","Descoberto em 1783 por Franz-Joseph Müller von Reichenstein e nomeado a partir de 'tellus', Terra em latim.","Painéis solares, discos regraváveis e ligas termoelétricas. É um dos elementos estáveis mais raros."],
+[53,"I","Iodo","iodo","126,90","halogenio",17,5,17,5,"[Kr] 4d¹⁰ 5s² 5p⁵","Sólido","4,93 g/cm³","114 °C","184 °C","1811","Descoberto em 1811 por Bernard Courtois em cinzas de algas. O nome descreve o vapor violeta que ele libera ao aquecer.","Antisséptico (tintura de iodo), sal iodado e saúde da tireoide — sua falta causa bócio."],
+[54,"Xe","Xenônio","xenonio","131,29","gasnobre",18,5,18,5,"[Kr] 4d¹⁰ 5s² 5p⁶","Gasoso","0,0059 g/cm³","−112 °C","−108 °C","1898","Descoberto por Ramsay e Travers em 1898; o nome significa 'estrangeiro' em grego.","Faróis e projetores de cinema, propulsores iônicos de satélites e anestesia."],
+[55,"Cs","Césio","cesio","132,91","alcalino",1,6,1,6,"[Xe] 6s¹","Sólido","1,88 g/cm³","28 °C","671 °C","1860","Descoberto em 1860 por Bunsen e Kirchhoff; o nome vem de 'caesius', azul-celeste, pela cor de suas linhas espectrais.","Relógios atômicos que definem o segundo oficial e fluidos de perfuração de petróleo."],
+[56,"Ba","Bário","bario","137,33","alcalinoterroso",2,6,2,6,"[Xe] 6s²","Sólido","3,59 g/cm³","727 °C","1.897 °C","1808","Isolado por Davy em 1808; o nome vem de 'barys', pesado em grego.","Exames de raios X do sistema digestivo (sulfato de bário), fogos verdes e vidros especiais."],
+[57,"La","Lantânio","lantanio","138,91","lantanideo",3,6,3,6,"[Xe] 5d¹ 6s²","Sólido","6,15 g/cm³","920 °C","3.464 °C","1839","Descoberto em 1839 por Carl Gustaf Mosander; o nome significa 'escondido' em grego. Dá nome à série dos lantanídeos.","Lentes de câmeras, baterias de carros híbridos e catalisadores de refinarias."],
+[58,"Ce","Cério","cerio","140,12","lantanideo","—",6,4,9,"[Xe] 4f¹ 5d¹ 6s²","Sólido","6,77 g/cm³","798 °C","3.443 °C","1803","Descoberto em 1803 e nomeado em homenagem ao asteroide Ceres. É o lantanídeo mais abundante.","Pedras de isqueiro, catalisadores e polimento de vidros e espelhos de telescópios."],
+[59,"Pr","Praseodímio","praseodimio","140,91","lantanideo","—",6,5,9,"[Xe] 4f³ 6s²","Sólido","6,77 g/cm³","931 °C","3.520 °C","1885","Separado em 1885 por Carl Auer von Welsbach; o nome significa 'gêmeo verde', pela cor de seus sais.","Ímãs, vidros de soldador e ligas para aviação."],
+[60,"Nd","Neodímio","neodimio","144,24","lantanideo","—",6,6,9,"[Xe] 4f⁴ 6s²","Sólido","7,01 g/cm³","1.024 °C","3.074 °C","1885","Descoberto junto ao praseodímio em 1885; o nome significa 'novo gêmeo'.","Ímãs mais fortes conhecidos — estão em fones de ouvido, motores de carros elétricos e turbinas eólicas."],
+[61,"Pm","Promécio","promecio","[145]","lantanideo","—",6,7,9,"[Xe] 4f⁵ 6s²","Sólido","7,26 g/cm³","1.042 °C","3.000 °C","1945","Identificado em 1945 em produtos de fissão do urânio e nomeado em homenagem a Prometeu, que roubou o fogo dos deuses. É radioativo e raríssimo na natureza.","Pinturas luminescentes antigas e baterias nucleares experimentais."],
+[62,"Sm","Samário","samario","150,36","lantanideo","—",6,8,9,"[Xe] 4f⁶ 6s²","Sólido","7,52 g/cm³","1.072 °C","1.794 °C","1879","Descoberto em 1879 por Lecoq de Boisbaudran no mineral samarskita, que homenageava o engenheiro russo Samarsky.","Ímãs que funcionam em altas temperaturas, tratamento de câncer e lasers."],
+[63,"Eu","Európio","europio","151,96","lantanideo","—",6,9,9,"[Xe] 4f⁷ 6s²","Sólido","5,24 g/cm³","822 °C","1.527 °C","1901","Descoberto em 1901 por Eugène-Anatole Demarçay e nomeado em homenagem à Europa.","Fósforo vermelho das telas e notas de euro (brilha sob luz UV contra falsificação)."],
+[64,"Gd","Gadolínio","gadolinio","157,25","lantanideo","—",6,10,9,"[Xe] 4f⁷ 5d¹ 6s²","Sólido","7,90 g/cm³","1.313 °C","3.273 °C","1880","Descoberto em 1880 por Jean de Marignac e nomeado em homenagem ao químico Johan Gadolin.","Contraste de ressonância magnética, ímãs e refrigeração magnética."],
+[65,"Tb","Térbio","terbio","158,93","lantanideo","—",6,11,9,"[Xe] 4f⁹ 6s²","Sólido","8,23 g/cm³","1.356 °C","3.230 °C","1843","Descoberto em 1843 por Mosander; outro elemento batizado a partir da vila sueca de Ytterby.","Fósforo verde de lâmpadas e telas e ligas magnéticas de alto desempenho."],
+[66,"Dy","Disprósio","disprosio","162,50","lantanideo","—",6,12,9,"[Xe] 4f¹⁰ 6s²","Sólido","8,55 g/cm³","1.407 °C","2.567 °C","1886","Descoberto por Lecoq de Boisbaudran em 1886; o nome significa 'difícil de obter' em grego — e era mesmo.","Ímãs de motores elétricos que precisam resistir ao calor."],
+[67,"Ho","Hólmio","holmio","164,93","lantanideo","—",6,13,9,"[Xe] 4f¹¹ 6s²","Sólido","8,80 g/cm³","1.474 °C","2.700 °C","1878","Descoberto em 1878 e nomeado em homenagem a Estocolmo (Holmia).","Lasers cirúrgicos e os ímãs mais magnéticos entre os elementos."],
+[68,"Er","Érbio","erbio","167,26","lantanideo","—",6,14,9,"[Xe] 4f¹² 6s²","Sólido","9,07 g/cm³","1.529 °C","2.868 °C","1843","Descoberto em 1843 por Mosander, também a partir de minerais de Ytterby.","Amplificadores de fibra óptica que sustentam a internet e lasers médicos. Dá cor rosa a vidros."],
+[69,"Tm","Túlio","tulio","168,93","lantanideo","—",6,15,9,"[Xe] 4f¹³ 6s²","Sólido","9,32 g/cm³","1.545 °C","1.950 °C","1879","Descoberto em 1879 por Per Teodor Cleve e nomeado em homenagem a Thule, terra lendária do norte.","Lasers cirúrgicos e fontes portáteis de raios X. É o lantanídeo natural mais raro."],
+[70,"Yb","Itérbio","iterbio","173,05","lantanideo","—",6,16,9,"[Xe] 4f¹⁴ 6s²","Sólido","6,90 g/cm³","824 °C","1.196 °C","1878","Descoberto em 1878 por Marignac — o quarto elemento nomeado a partir de Ytterby.","Relógios atômicos ultraprecisos e lasers de alta potência."],
+[71,"Lu","Lutécio","lutecio","174,97","lantanideo",3,6,17,9,"[Xe] 4f¹⁴ 5d¹ 6s²","Sólido","9,84 g/cm³","1.663 °C","3.402 °C","1907","Descoberto em 1907 por Georges Urbain e nomeado em homenagem a Paris (Lutetia, em latim).","Tratamento de câncer (Lu-177) e detectores de tomografia PET."],
+[72,"Hf","Háfnio","hafnio","178,49","transicao",4,6,4,6,"[Xe] 4f¹⁴ 5d² 6s²","Sólido","13,31 g/cm³","2.233 °C","4.603 °C","1923","Descoberto em 1923 por Dirk Coster e George de Hevesy e nomeado em homenagem a Copenhague (Hafnia).","Barras de controle de reatores nucleares e microchips modernos."],
+[73,"Ta","Tântalo","tantalo","180,95","transicao",5,6,5,6,"[Xe] 4f¹⁴ 5d³ 6s²","Sólido","16,65 g/cm³","3.017 °C","5.458 °C","1802","Descoberto em 1802 por Anders Ekeberg e nomeado em homenagem a Tântalo, personagem mítico condenado à frustração — como era separar o elemento.","Capacitores de celulares, implantes cirúrgicos e ligas que resistem à corrosão."],
+[74,"W","Tungstênio","tungstenio","183,84","transicao",6,6,6,6,"[Xe] 4f¹⁴ 5d⁴ 6s²","Sólido","19,25 g/cm³","3.422 °C","5.555 °C","1783","Isolado em 1783 pelos irmãos Elhuyar. O nome sueco significa 'pedra pesada'; o símbolo W vem de 'wolfram'.","Filamentos de lâmpadas, brocas e ferramentas de corte. Tem o maior ponto de fusão de todos os metais."],
+[75,"Re","Rênio","renio","186,21","transicao",7,6,7,6,"[Xe] 4f¹⁴ 5d⁵ 6s²","Sólido","21,02 g/cm³","3.186 °C","5.596 °C","1925","Descoberto em 1925 por Walter Noddack, Ida Tacke e Otto Berg, nomeado em homenagem ao rio Reno. Foi o último elemento estável descoberto.","Turbinas de aviões a jato e catalisadores. Um dos elementos mais raros da crosta."],
+[76,"Os","Ósmio","osmio","190,23","transicao",8,6,8,6,"[Xe] 4f¹⁴ 5d⁶ 6s²","Sólido","22,59 g/cm³","3.033 °C","5.012 °C","1803","Descoberto em 1803 por Smithson Tennant; o nome vem de 'osme' (cheiro), pelo odor forte de seu óxido tóxico.","Pontas de canetas-tinteiro e contatos elétricos. É o elemento natural mais denso que existe."],
+[77,"Ir","Irídio","iridio","192,22","transicao",9,6,9,6,"[Xe] 4f¹⁴ 5d⁷ 6s²","Sólido","22,56 g/cm³","2.446 °C","4.428 °C","1803","Descoberto junto ao ósmio em 1803; o nome homenageia Íris, deusa do arco-íris, pelas cores variadas de seus sais.","Velas de ignição duráveis e cadinhos. Sua camada nas rochas do mundo todo é a pista do asteroide que extinguiu os dinossauros."],
+[78,"Pt","Platina","platina","195,08","transicao",10,6,10,6,"[Xe] 4f¹⁴ 5d⁹ 6s¹","Sólido","21,45 g/cm³","1.768 °C","3.825 °C","1735","Conhecida por povos pré-colombianos e descrita na Europa em 1735. O nome vem de 'platina', 'pratinha' em espanhol — no início era vista como impureza do ouro.","Catalisadores de carros, joias, quimioterapia (cisplatina) e eletrodos."],
+[79,"Au","Ouro","ouro","196,97","transicao",11,6,11,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s¹","Sólido","19,32 g/cm³","1.064 °C","2.856 °C","Antiguidade","Adorado desde a Antiguidade por não enferrujar nem escurecer. O símbolo Au vem de 'aurum', brilho do amanhecer.","Joias, eletrônica de precisão, reservas monetárias e o revestimento dourado de satélites e viseiras de astronautas."],
+[80,"Hg","Mercúrio","mercurio","200,59","transicao",12,6,12,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s²","Líquido","13,53 g/cm³","−39 °C","357 °C","Antiguidade","Conhecido desde a Antiguidade e nomeado em homenagem ao planeta (e deus) Mercúrio, pela mobilidade. É o único metal líquido à temperatura ambiente.","Antigos termômetros e lâmpadas fluorescentes. Muito tóxico — seu uso vem sendo eliminado por acordos internacionais."],
+[81,"Tl","Tálio","talio","204,38","postransicao",13,6,13,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹","Sólido","11,85 g/cm³","304 °C","1.473 °C","1861","Descoberto em 1861 por William Crookes pela linha verde brilhante do seu espectro — 'thallos', broto verde.","Eletrônica e detectores infravermelhos. Extremamente tóxico, exige manuseio rigoroso."],
+[82,"Pb","Chumbo","chumbo","207,2","postransicao",14,6,14,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²","Sólido","11,34 g/cm³","327 °C","1.749 °C","Antiguidade","Usado desde o Egito Antigo; o símbolo Pb vem de 'plumbum' — daí 'encanamento' e 'plumb' em outras línguas. Os romanos faziam dele seus canos de água.","Baterias de carro, proteção contra radiação e soldas. Tóxico: foi retirado de tintas e da gasolina."],
+[83,"Bi","Bismuto","bismuto","208,98","postransicao",15,6,15,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³","Sólido","9,78 g/cm³","271 °C","1.564 °C","1753","Distinguido do chumbo em 1753 por Claude François Geoffroy. Seus cristais formam escadinhas iridescentes famosas.","Remédios para o estômago (Pepto-Bismol), cosméticos e soldas sem chumbo. É considerado o elemento 'quase estável': sua meia-vida é bilhões de vezes a idade do universo."],
+[84,"Po","Polônio","polonio","[209]","postransicao",16,6,16,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴","Sólido","9,20 g/cm³","254 °C","962 °C","1898","Descoberto em 1898 por Marie e Pierre Curie e nomeado em homenagem à Polônia, terra natal de Marie. Foi o primeiro elemento descoberto pela radioatividade.","Fontes de calor de sondas espaciais e eliminadores de estática. Extremamente radioativo e perigoso."],
+[85,"At","Astato","astato","[210]","halogenio",17,6,17,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵","Sólido","≈7 g/cm³","302 °C","337 °C","1940","Produzido em 1940 por Dale Corson, Kenneth MacKenzie e Emilio Segrè. O nome significa 'instável' em grego.","Pesquisa em medicina nuclear. É o elemento natural mais raro da Terra: estima-se menos de 1 grama em toda a crosta."],
+[86,"Rn","Radônio","radonio","[222]","gasnobre",18,6,18,6,"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶","Gasoso","0,00973 g/cm³","−71 °C","−62 °C","1900","Descoberto em 1900 por Friedrich Dorn como gás emitido pelo rádio. É radioativo e pode se acumular em ambientes fechados.","Monitoramento ambiental e estudos geológicos. A ventilação de ambientes evita seu acúmulo."],
+[87,"Fr","Frâncio","francio","[223]","alcalino",1,7,1,7,"[Rn] 7s¹","Sólido","≈1,87 g/cm³","27 °C","677 °C","1939","Descoberto em 1939 por Marguerite Perey e nomeado em homenagem à França. É o elemento natural mais raro depois do astato.","Apenas pesquisa científica, em quantidades de poucos átomos por vez, por ser intensamente radioativo."],
+[88,"Ra","Rádio","radio","[226]","alcalinoterroso",2,7,2,7,"[Rn] 7s²","Sólido","5,50 g/cm³","700 °C","1.737 °C","1898","Descoberto em 1898 pelos Curie. No início do século XX foi usado em tintas luminosas e até em produtos de consumo — até se revelar seu grave perigo à saúde.","Hoje restrito a pesquisa e usos controlados. Sua história impulsionou as normas modernas de proteção radiológica."],
+[89,"Ac","Actínio","actinio","[227]","actinideo",3,7,3,7,"[Rn] 6d¹ 7s²","Sólido","10,07 g/cm³","1.050 °C","3.200 °C","1899","Descoberto em 1899 por André-Louis Debierne; o nome vem de 'aktis', raio em grego. Dá nome à série dos actinídeos.","Fontes de nêutrons e pesquisa em radioquímica e medicina nuclear."],
+[90,"Th","Tório","torio","232,04","actinideo","—",7,4,10,"[Rn] 6d² 7s²","Sólido","11,72 g/cm³","1.750 °C","4.788 °C","1829","Descoberto por Berzelius em 1829 e nomeado em homenagem a Thor, deus nórdico do trovão.","Candidato a combustível nuclear mais abundante que o urânio, mantas de lampiões antigos e ligas especiais."],
+[91,"Pa","Protactínio","protactinio","231,04","actinideo","—",7,5,10,"[Rn] 5f² 6d¹ 7s²","Sólido","15,37 g/cm³","1.568 °C","4.027 °C","1913","Identificado entre 1913 e 1918 por grupos que incluíam Lise Meitner e Otto Hahn; o nome indica que ele 'gera' o actínio ao decair.","Quase só pesquisa científica, pela raridade e radioatividade."],
+[92,"U","Urânio","uranio","238,03","actinideo","—",7,6,10,"[Rn] 5f³ 6d¹ 7s²","Sólido","19,05 g/cm³","1.132 °C","4.131 °C","1789","Descoberto por Klaproth em 1789 e nomeado em homenagem ao planeta Urano, descoberto poucos anos antes.","Combustível de usinas nucleares e datação de rochas. Seu decaimento aquece o interior da Terra."],
+[93,"Np","Netúnio","netunio","[237]","actinideo","—",7,7,10,"[Rn] 5f⁴ 6d¹ 7s²","Sólido","20,45 g/cm³","639 °C","4.174 °C","1940","Produzido em 1940 por Edwin McMillan e Philip Abelson — o primeiro elemento transurânico. Nomeado em homenagem a Netuno, o planeta seguinte a Urano.","Pesquisa nuclear; é matéria-prima para produzir plutônio-238."],
+[94,"Pu","Plutônio","plutonio","[244]","actinideo","—",7,8,10,"[Rn] 5f⁶ 7s²","Sólido","19,85 g/cm³","640 °C","3.228 °C","1940","Produzido em 1940 por Glenn Seaborg e equipe e nomeado em homenagem a Plutão. Mantido em segredo durante a Segunda Guerra.","Geradores de sondas espaciais (Voyager, Perseverance) e armas nucleares — material sob controle internacional rigoroso."],
+[95,"Am","Amerício","americio","[243]","actinideo","—",7,9,10,"[Rn] 5f⁷ 7s²","Sólido","13,67 g/cm³","1.176 °C","2.607 °C","1944","Produzido em 1944 pela equipe de Seaborg e nomeado em homenagem às Américas, por analogia ao európio/Europa.","Detectores de fumaça domésticos e fontes industriais de radiação."],
+[96,"Cm","Cúrio","curio","[247]","actinideo","—",7,10,10,"[Rn] 5f⁷ 6d¹ 7s²","Sólido","13,51 g/cm³","1.340 °C","3.110 °C","1944","Produzido em 1944 e nomeado em homenagem a Marie e Pierre Curie, pioneiros da radioatividade.","Fontes de calor e espectrômetros de sondas espaciais."],
+[97,"Bk","Berquélio","berquelio","[247]","actinideo","—",7,11,10,"[Rn] 5f⁹ 7s²","Sólido","14,78 g/cm³","986 °C","2.627 °C","1949","Produzido em 1949 em Berkeley, Califórnia, cidade que lhe deu o nome.","Pesquisa científica — serviu para sintetizar o elemento 117, o tenessino."],
+[98,"Cf","Califórnio","californio","[251]","actinideo","—",7,12,10,"[Rn] 5f¹⁰ 7s²","Sólido","15,10 g/cm³","900 °C","1.470 °C","1950","Produzido em 1950 em Berkeley e nomeado em homenagem à Califórnia.","Fonte potente de nêutrons para ligar reatores e escanear materiais."],
+[99,"Es","Einstênio","einstenio","[252]","actinideo","—",7,13,10,"[Rn] 5f¹¹ 7s²","Sólido","8,84 g/cm³","860 °C","996 °C","1952","Encontrado em 1952 nos destroços do primeiro teste da bomba de hidrogênio e nomeado em homenagem a Albert Einstein.","Apenas pesquisa fundamental, em quantidades microscópicas."],
+[100,"Fm","Férmio","fermio","[257]","actinideo","—",7,14,10,"[Rn] 5f¹² 7s²","Sólido","≈9,7 g/cm³","1.800 °C","—","1952","Também descoberto nos destroços do teste de 1952 e nomeado em homenagem ao físico Enrico Fermi.","Apenas pesquisa fundamental."],
+[101,"Md","Mendelévio","mendelevio","[258]","actinideo","—",7,15,10,"[Rn] 5f¹³ 7s²","Desconhecido","—","—","—","1955","Produzido em 1955, átomo por átomo, e nomeado em homenagem a Dmitri Mendeleev, criador da tabela periódica.","Apenas pesquisa fundamental."],
+[102,"No","Nobélio","nobelio","[259]","actinideo","—",7,16,10,"[Rn] 5f¹⁴ 7s²","Desconhecido","—","—","—","1958","Sintetizado no fim dos anos 1950 e nomeado em homenagem a Alfred Nobel.","Apenas pesquisa fundamental."],
+[103,"Lr","Laurêncio","laurencio","[266]","actinideo",3,7,17,10,"[Rn] 5f¹⁴ 7s² 7p¹","Desconhecido","—","—","—","1961","Produzido em 1961 e nomeado em homenagem a Ernest Lawrence, inventor do cíclotron.","Apenas pesquisa fundamental. Encerra a série dos actinídeos."],
+[104,"Rf","Rutherfórdio","rutherfordio","[267]","transicao",4,7,4,7,"[Rn] 5f¹⁴ 6d² 7s²","Desconhecido","—","—","—","1964","Sintetizado em 1964 e nomeado em homenagem a Ernest Rutherford, que descobriu o núcleo do átomo.","Apenas pesquisa fundamental, átomos de vida curtíssima."],
+[105,"Db","Dúbnio","dubnio","[268]","transicao",5,7,5,7,"[Rn] 5f¹⁴ 6d³ 7s²","Desconhecido","—","—","—","1968","Sintetizado em Dubna, na Rússia, cidade que lhe deu o nome, no fim dos anos 1960.","Apenas pesquisa fundamental."],
+[106,"Sg","Seabórgio","seaborgio","[269]","transicao",6,7,6,7,"[Rn] 5f¹⁴ 6d⁴ 7s²","Desconhecido","—","—","—","1974","Sintetizado em 1974 e nomeado em homenagem a Glenn Seaborg — homenageado ainda em vida, algo raro.","Apenas pesquisa fundamental."],
+[107,"Bh","Bóhrio","bohrio","[270]","transicao",7,7,7,7,"[Rn] 5f¹⁴ 6d⁵ 7s²","Desconhecido","—","—","—","1981","Sintetizado em 1981 em Darmstadt, Alemanha, e nomeado em homenagem a Niels Bohr.","Apenas pesquisa fundamental."],
+[108,"Hs","Hássio","hassio","[277]","transicao",8,7,8,7,"[Rn] 5f¹⁴ 6d⁶ 7s²","Desconhecido","—","—","—","1984","Sintetizado em 1984 e nomeado em homenagem ao estado alemão de Hesse, onde fica o laboratório.","Apenas pesquisa fundamental."],
+[109,"Mt","Meitnério","meitnerio","[278]","transicao",9,7,9,7,"[Rn] 5f¹⁴ 6d⁷ 7s²","Desconhecido","—","—","—","1982","Sintetizado em 1982 e nomeado em homenagem a Lise Meitner, física fundamental para a descoberta da fissão nuclear.","Apenas pesquisa fundamental."],
+[110,"Ds","Darmstádio","darmstadio","[281]","transicao",10,7,10,7,"[Rn] 5f¹⁴ 6d⁸ 7s²","Desconhecido","—","—","—","1994","Sintetizado em 1994 e nomeado em homenagem à cidade alemã de Darmstadt.","Apenas pesquisa fundamental."],
+[111,"Rg","Roentgênio","roentgenio","[282]","transicao",11,7,11,7,"[Rn] 5f¹⁴ 6d⁹ 7s²","Desconhecido","—","—","—","1994","Sintetizado em 1994 e nomeado em homenagem a Wilhelm Röntgen, descobridor dos raios X.","Apenas pesquisa fundamental."],
+[112,"Cn","Copernício","copernicio","[285]","transicao",12,7,12,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s²","Desconhecido","—","—","—","1996","Sintetizado em 1996 e nomeado em homenagem a Nicolau Copérnico.","Apenas pesquisa fundamental; pode ser um metal líquido volátil, segundo previsões."],
+[113,"Nh","Nihônio","nihonio","[286]","postransicao",13,7,13,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹","Desconhecido","—","—","—","2003","Sintetizado em 2003–2004 e reconhecido à equipe japonesa do RIKEN; 'Nihon' é Japão em japonês. Foi o primeiro elemento descoberto na Ásia.","Apenas pesquisa fundamental."],
+[114,"Fl","Fleróvio","flerovio","[289]","postransicao",14,7,14,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²","Desconhecido","—","—","—","1998","Sintetizado em 1998 em Dubna e nomeado em homenagem ao Laboratório Flerov de Reações Nucleares.","Apenas pesquisa fundamental."],
+[115,"Mc","Moscóvio","moscovio","[290]","postransicao",15,7,15,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³","Desconhecido","—","—","—","2003","Sintetizado em 2003 em Dubna e nomeado em homenagem à região de Moscou.","Apenas pesquisa fundamental."],
+[116,"Lv","Livermório","livermorio","[293]","postransicao",16,7,16,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴","Desconhecido","—","—","—","2000","Sintetizado em 2000 e nomeado em homenagem ao Laboratório Nacional Lawrence Livermore, nos EUA.","Apenas pesquisa fundamental."],
+[117,"Ts","Tenessino","tenessino","[294]","halogenio",17,7,17,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵","Desconhecido","—","—","—","2010","Sintetizado em 2010 a partir de um alvo de berquélio e nomeado em homenagem ao estado do Tennessee.","Apenas pesquisa fundamental; vive por milissegundos."],
+[118,"Og","Oganessônio","oganessonio","[294]","gasnobre",18,7,18,7,"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶","Desconhecido","—","—","—","2002","Sintetizado pela primeira vez em 2002 em Dubna e nomeado em homenagem ao físico Yuri Oganessian. É o elemento mais pesado já produzido.","Apenas pesquisa fundamental. Apesar de estar na coluna dos gases nobres, previsões indicam que pode ser um sólido reativo."]
+];
+E.forEach(function(e){ if(e[13]==="Desconhecido"||e[13]===undefined){} });
+/* normalize: estado fica no indice 11 */
+var bySlug={}, byNum={};
+E.forEach(function(e){ bySlug[e[3]]=e; byNum[e[0]]=e; });
+
+var ptable=document.getElementById('ptable'), mlist=document.getElementById('mlist');
+function cellHTML(e){
+  return '<span class="num">'+e[0]+'</span><span class="sym">'+e[1]+'</span><span class="nm">'+e[2]+'</span><span class="mass">'+e[4]+'</span>';
+}
+function makeCell(e){
+  var a=document.createElement('a');
+  a.className='el '+CATS[e[5]].cls; a.href='#'+e[3]; a.dataset.slug=e[3];
+  a.setAttribute('aria-label', e[0]+' — '+e[2]);
+  a.innerHTML=cellHTML(e);
+  a.style.gridColumn=e[8]; a.style.gridRow=e[9];
+  return a;
+}
+E.forEach(function(e){ ptable.appendChild(makeCell(e)); });
+/* placeholders lantanideos/actinideos */
+[[6,"57–71","La–Lu","lantanideo",3],[7,"89–103","Ac–Lr","actinideo",3]].forEach(function(p){
+  var d=document.createElement('div'); d.className='el ph '+CATS[p[3]].cls; d.textContent=p[1]+' '+p[2];
+  d.style.gridColumn=p[4]; d.style.gridRow=p[0]; ptable.appendChild(d);
+});
+E.forEach(function(e){
+  var a=document.createElement('a');
+  a.className='el '+CATS[e[5]].cls; a.href='#'+e[3]; a.dataset.slug=e[3];
+  a.innerHTML=cellHTML(e); mlist.appendChild(a);
+});
+
+/* Legend / filters */
+var legend=document.getElementById('legend'), activeCat='';
+Object.keys(CATS).forEach(function(k){
+  var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed','false'); b.dataset.cat=k;
+  b.innerHTML='<span class="dot" style="background:var(--c-'+k+')"></span>'+CATS[k].label;
+  b.addEventListener('click',function(){ activeCat = activeCat===k?'':k;
+    legend.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed', x.dataset.cat===activeCat?'true':'false');});
+    applyFilters(); });
+  legend.appendChild(b);
+});
+var q=document.getElementById('q'), stateF=document.getElementById('stateFilter');
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function matches(e){
+  if(activeCat && e[5]!==activeCat) return false;
+  if(stateF.value && e[11]!==stateF.value) return false;
+  var t=norm(q.value.trim()); if(!t) return true;
+  return norm(e[2]).indexOf(t)>-1 || norm(e[1])===t || String(e[0])===t || norm(e[3]).indexOf(t)>-1;
+}
+function applyFilters(){
+  var n=E.filter(matches).length;
+  document.querySelectorAll('[data-slug]').forEach(function(a){
+    var e=bySlug[a.dataset.slug], ok=matches(e);
+    a.classList.toggle('dim', !ok && (q.value||activeCat||stateF.value));
+    if(!a.closest('#ptable')){ a.style.display = ok?'':'none'; }
+  });
+  document.querySelectorAll('.classgroup').forEach(function(g){
+    var any=false;
+    g.querySelectorAll('[data-slug]').forEach(function(a){ if(a.style.display!=='none') any=true; });
+    g.style.display = any?'':'none';
+  });
+  /* on mobile list, dim approach differs: recount visible */
+  document.getElementById('count').textContent = (q.value||activeCat||stateF.value) ? n+' elemento(s) encontrado(s)' : 'Toque em um elemento para ver sua ficha completa.';
+  document.getElementById('emptyMsg').hidden = n!==0;
+}
+q.addEventListener('input',applyFilters); stateF.addEventListener('change',applyFilters);
+
+/* Detail */
+var detail=document.getElementById('detalhe'), current=null;
+function showDetail(e, scroll){
+  current=e;
+  document.querySelectorAll('.el.selected').forEach(function(x){x.classList.remove('selected');});
+  document.querySelectorAll('.el[data-slug="'+e[3]+'"]').forEach(function(x){x.classList.add('selected');});
+  var prev=byNum[e[0]-1], next=byNum[e[0]+1];
+  detail.innerHTML=
+   '<div class="detail-head"><div class="bigcell '+CATS[e[5]].cls+'"><span class="num">Nº atômico '+e[0]+'</span><span class="sym">'+e[1]+'</span><span class="mass">'+e[4]+' u</span></div>'
+  +'<div class="detail-title"><h2>'+e[2]+'</h2><span class="catlabel">'+CATS[e[5]].label+'</span>'
+  +'<p>'+e[17]+'</p>'
+  +'<div class="linkbox"><div><span>Link direto deste elemento (use no QR code do painel)</span><code>#'+e[3]+'</code></div>'
+  +'<button class="btn" id="copyBtn" type="button">Copiar código do link</button></div>'
+  +'</div></div>'
+  +'<div class="detail-body"><dl class="props">'
+  + prop('Símbolo', e[1]) + prop('Número atômico', e[0]) + prop('Massa atômica', e[4]+' u')
+  + prop('Grupo', e[6]==='—'?'— (série interna)':e[6]) + prop('Período', e[7])
+  + prop('Configuração eletrônica', e[10]) + prop('Estado físico (25 °C)', e[11])
+  + prop('Densidade', e[12]) + prop('Ponto de fusão', e[13]) + prop('Ponto de ebulição', e[14])
+  + prop('Descoberta', e[15])
+  +'</dl>'
+  +'<h3>História e descoberta</h3><p>'+e[16]+'</p>'
+  +'<h3>Onde aparece e para que serve</h3><p>'+e[17]+'</p>'
+  +'<div class="navrow">'
+  +(prev?'<a class="btn secondary" href="#'+prev[3]+'">← '+prev[1]+' · '+prev[2]+'</a>':'')
+  +'<a class="btn secondary" href="#tabela">↑ Voltar à tabela</a>'
+  +(next?'<a class="btn secondary" href="#'+next[3]+'">'+next[1]+' · '+next[2]+' →</a>':'')
+  +'</div></div>';
+  var cb=document.getElementById('copyBtn');
+  cb.addEventListener('click',function(){
+    var txt='#'+e[3];
+    function done(){ cb.textContent='Copiado! ✓'; setTimeout(function(){cb.textContent='Copiar código do link';},1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else { done(); }
+  });
+  if(scroll){ detail.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+function prop(k,v){ return '<div class="prop"><dt>'+k+'</dt><dd>'+v+'</dd></div>'; }
+
+function route(fromHash){
+  var slug=(location.hash||'').replace('#','').split('/')[0];
+  if(slug==='detalhe'||slug===''){ if(!current) showDetail(byNum[8], false); return; }
+  var e=bySlug[slug];
+  if(e){ showDetail(e, fromHash); }
+  else if(!current){ showDetail(byNum[8], false); }
+}
+window.addEventListener('hashchange',function(){ route(true); });
+route(false);
+if((location.hash||'').length>1 && bySlug[location.hash.replace('#','')]){ setTimeout(function(){ detail.scrollIntoView({block:'start'}); },350); }
+applyFilters();
+
+/* Index table */
+var rows=E.map(function(e){ return '<tr><td>'+e[0]+'</td><td><strong>'+e[1]+'</strong></td><td>'+e[2]+'</td><td><code>#'+e[3]+'</code></td></tr>'; }).join('');
+document.getElementById('indexTable').innerHTML='<table><thead><tr><th>Nº</th><th>Símbolo</th><th>Elemento</th><th>Código do link</th></tr></thead><tbody>'+rows+'</tbody></table>';
+</script>
+<script>
+/* ===== Camadas eletrônicas (elétrons por camada K..Q) e curiosidades ===== */
+var SHELLS=[[1],[2],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,8,1],[2,8,2],[2,8,3],[2,8,4],[2,8,5],[2,8,6],[2,8,7],[2,8,8],[2,8,8,1],[2,8,8,2],[2,8,9,2],[2,8,10,2],[2,8,11,2],[2,8,13,1],[2,8,13,2],[2,8,14,2],[2,8,15,2],[2,8,16,2],[2,8,18,1],[2,8,18,2],[2,8,18,3],[2,8,18,4],[2,8,18,5],[2,8,18,6],[2,8,18,7],[2,8,18,8],[2,8,18,8,1],[2,8,18,8,2],[2,8,18,9,2],[2,8,18,10,2],[2,8,18,12,1],[2,8,18,13,1],[2,8,18,13,2],[2,8,18,15,1],[2,8,18,16,1],[2,8,18,18],[2,8,18,18,1],[2,8,18,18,2],[2,8,18,18,3],[2,8,18,18,4],[2,8,18,18,5],[2,8,18,18,6],[2,8,18,18,7],[2,8,18,18,8],[2,8,18,18,8,1],[2,8,18,18,8,2],[2,8,18,18,9,2],[2,8,18,19,9,2],[2,8,18,21,8,2],[2,8,18,22,8,2],[2,8,18,23,8,2],[2,8,18,24,8,2],[2,8,18,25,8,2],[2,8,18,25,9,2],[2,8,18,27,8,2],[2,8,18,28,8,2],[2,8,18,29,8,2],[2,8,18,30,8,2],[2,8,18,31,8,2],[2,8,18,32,8,2],[2,8,18,32,9,2],[2,8,18,32,10,2],[2,8,18,32,11,2],[2,8,18,32,12,2],[2,8,18,32,13,2],[2,8,18,32,14,2],[2,8,18,32,15,2],[2,8,18,32,17,1],[2,8,18,32,18,1],[2,8,18,32,18,2],[2,8,18,32,18,3],[2,8,18,32,18,4],[2,8,18,32,18,5],[2,8,18,32,18,6],[2,8,18,32,18,7],[2,8,18,32,18,8],[2,8,18,32,18,8,1],[2,8,18,32,18,8,2],[2,8,18,32,18,9,2],[2,8,18,32,18,10,2],[2,8,18,32,20,9,2],[2,8,18,32,21,9,2],[2,8,18,32,22,9,2],[2,8,18,32,24,8,2],[2,8,18,32,25,8,2],[2,8,18,32,25,9,2],[2,8,18,32,27,8,2],[2,8,18,32,28,8,2],[2,8,18,32,29,8,2],[2,8,18,32,30,8,2],[2,8,18,32,31,8,2],[2,8,18,32,32,8,2],[2,8,18,32,32,8,3],[2,8,18,32,32,10,2],[2,8,18,32,32,11,2],[2,8,18,32,32,12,2],[2,8,18,32,32,13,2],[2,8,18,32,32,14,2],[2,8,18,32,32,15,2],[2,8,18,32,32,16,2],[2,8,18,32,32,17,2],[2,8,18,32,32,18,2],[2,8,18,32,32,18,3],[2,8,18,32,32,18,4],[2,8,18,32,32,18,5],[2,8,18,32,32,18,6],[2,8,18,32,32,18,7],[2,8,18,32,32,18,8]];
+var SHELLNAMES=['K','L','M','N','O','P','Q'];
+var CUR=[
+"É o elemento mais abundante do universo — e é o combustível que faz as estrelas brilharem.",
+"Foi descoberto primeiro no Sol, pela luz de um eclipse, 27 anos antes de ser encontrado na Terra.",
+"É o metal mais leve que existe: sua densidade é metade da da água.",
+"Esmeralda e água-marinha são variedades do mesmo mineral que contém berílio: o berilo.",
+"O vidro borossilicato (o famoso 'pirex') só aguenta sair do forno para a pia graças ao boro.",
+"Grafite e diamante são feitos do mesmo elemento — o que muda é só o arranjo dos átomos.",
+"Quase 4/5 do ar que você respira é nitrogênio.",
+"É o elemento mais abundante da crosta terrestre — quase metade dela é oxigênio.",
+"É o elemento mais reativo de todos: reage até com alguns gases nobres.",
+"O brilho vermelho-alaranjado dos letreiros luminosos clássicos vem deste gás.",
+"Junto com o cloro, forma o sal de cozinha — mas, puro, é um metal macio que se corta com faca.",
+"É o átomo central da clorofila, a molécula que faz a fotossíntese nas plantas.",
+"Já foi mais valioso que o ouro: Napoleão III servia banquetes em pratos de alumínio.",
+"Deu nome ao Vale do Silício, a região dos Estados Unidos berço da indústria de computadores.",
+"Foi descoberto por um alquimista que procurava ouro na urina — e a substância obtida brilhava no escuro.",
+"O ácido sulfúrico, produzido a partir dele, é o produto químico mais fabricado do mundo.",
+"Sua cor verde-amarelada deu origem ao nome — e é ele que mantém a água tratada e a piscina seguras.",
+"Quase 1% do ar é argônio: é o terceiro gás mais abundante da atmosfera, e quase não reage com nada.",
+"O símbolo K vem de 'kalium', nome ligado à potassa, obtida das cinzas de plantas.",
+"É o mineral mais abundante do corpo humano — está nos ossos, nos dentes e no leite.",
+"Sua existência e suas propriedades foram previstas por Mendeleev antes da descoberta.",
+"É tão bem aceito pelo organismo que implantes e próteses são feitos dele sem rejeição.",
+"Seus compostos têm cores tão variadas que o elemento homenageia Vanadis, deusa nórdica da beleza.",
+"Seu nome vem de 'chroma', cor em grego — seus compostos são intensamente coloridos.",
+"Minerais de manganês já eram usados para colorir vidros e pinturas desde a pré-história.",
+"Deu nome a uma era inteira da humanidade: a Idade do Ferro.",
+"A vitamina B12 tem um átomo de cobalto bem no centro da molécula.",
+"Mineiros o apelidaram de 'cobre do diabo': o minério parecia cobre, mas não rendia cobre nenhum.",
+"É um dos primeiros metais usados pelo ser humano, há cerca de 10 mil anos.",
+"O latão (cobre + zinco) já era fabricado na Antiguidade, séculos antes de o zinco ser isolado.",
+"Derrete na palma da mão: seu ponto de fusão é de apenas 30 °C.",
+"Os primeiros transistores da história foram feitos de germânio, antes de o silício dominar.",
+"Ficou famoso como veneno em histórias de crime — hoje, a química forense o detecta com facilidade.",
+"Foi batizado em homenagem à Lua (Selene) por ser 'vizinho' do telúrio, que homenageia a Terra.",
+"É um dos dois únicos elementos líquidos à temperatura ambiente — o outro é o mercúrio.",
+"Seu nome significa 'oculto' em grego: ele estava escondido no ar líquido.",
+"Foi descoberto pela espectroscopia, graças às linhas vermelhas do seu espectro — 'rubidus', vermelho-vivo.",
+"É ele que pinta de vermelho os fogos de artifício.",
+"A vila sueca de Ytterby deu nome a quatro elementos da tabela — o ítrio é um deles.",
+"A zircônia cúbica, produzida com ele, imita o diamante em joias.",
+"O Brasil concentra a maior parte das reservas mundiais de nióbio.",
+"Você também precisa dele: o molibdênio faz parte de enzimas essenciais de plantas e animais.",
+"Foi o primeiro elemento produzido artificialmente pelo ser humano, em 1937.",
+"Seu nome homenageia a Rússia — 'Ruthenia' é o nome latino do país.",
+"É um dos metais mais raros e caros do mundo — mais valioso que o ouro em muitos períodos.",
+"Foi batizado em homenagem ao asteroide Palas, descoberto pouco antes dele.",
+"É o melhor condutor de eletricidade de todos os metais.",
+"É tão tóxico que seu uso em baterias e pigmentos vem sendo reduzido no mundo todo.",
+"Seu nome vem da cor índigo das linhas do seu espectro.",
+"Com o cobre, forma o bronze — a liga que deu nome à Idade do Bronze.",
+"No Egito Antigo, seus compostos eram usados como cosmético para os olhos, o kohl.",
+"É um dos elementos estáveis mais raros da crosta terrestre.",
+"Ao ser aquecido, libera um vapor violeta — e é dessa cor que vem o seu nome.",
+"Motores iônicos de xenônio empurram satélites e sondas pelo espaço.",
+"A vibração dos átomos de césio em relógios atômicos é o que define oficialmente o segundo.",
+"Pacientes ingerem sulfato de bário (insolúvel e seguro) para fazer exames de raios X do sistema digestivo.",
+"Seu nome significa 'escondido' em grego — e ele dá nome a toda a série dos lantanídeos.",
+"É o lantanídeo mais abundante — e é o material das pedras de isqueiro.",
+"Seu nome significa 'gêmeo verde', pela cor esverdeada dos seus sais.",
+"Seus ímãs são os mais fortes que existem: estão em fones de ouvido, motores elétricos e turbinas eólicas.",
+"É radioativo e raríssimo: foi identificado pela primeira vez em produtos da fissão do urânio.",
+"Seus ímãs continuam funcionando mesmo em temperaturas altíssimas.",
+"É ele que faz as notas de euro brilharem em vermelho sob luz ultravioleta, contra falsificações.",
+"Compostos de gadolínio são injetados em pacientes para deixar as imagens de ressonância magnética mais nítidas.",
+"Também nasceu dos minerais da vila sueca de Ytterby, a maior 'fonte de nomes' da tabela periódica.",
+"Seu nome já avisa: significa 'difícil de obter' em grego — e era difícil mesmo.",
+"Homenageia Estocolmo, capital da Suécia — 'Holmia' é o nome latino da cidade.",
+"É graças ao érbio, nos amplificadores de fibra óptica, que a internet atravessa oceanos.",
+"É o lantanídeo natural mais raro de todos.",
+"Relógios atômicos de itérbio estão entre os mais precisos já construídos.",
+"Seu isótopo Lu-177 é usado hoje no tratamento de alguns tipos de câncer.",
+"Foi descoberto em Copenhague: 'Hafnia' é o nome latino da cidade.",
+"Homenageia Tântalo, personagem da mitologia condenado a desejar sem nunca alcançar — como era frustrante separar esse elemento.",
+"Tem o maior ponto de fusão de todos os metais: 3.422 °C.",
+"Foi o último elemento estável a ser descoberto, só em 1925.",
+"É o elemento natural mais denso que existe: um litro dele pesa mais de 22 kg.",
+"Uma camada fina de irídio nas rochas do mundo todo é a pista do asteroide que extinguiu os dinossauros.",
+"No início, era desprezada como uma simples 'pratinha', impureza do ouro.",
+"O dourado das viseiras dos astronautas e de satélites é uma fina camada de ouro de verdade.",
+"É o único metal líquido à temperatura ambiente — e um dos elementos mais tóxicos.",
+"Foi descoberto por causa de uma linha verde brilhante no seu espectro: 'thallos' significa broto verde.",
+"A palavra 'encanamento' tem a mesma raiz do seu símbolo, Pb: 'plumbum', em latim.",
+"Seus cristais formam escadinhas com brilho iridescente, parecendo um arco-íris mineral.",
+"Marie Curie o batizou em homenagem à Polônia, sua terra natal.",
+"Estima-se que exista menos de 1 grama de astato em toda a crosta terrestre.",
+"É um gás radioativo natural que pode se acumular em ambientes fechados — ventilar o ambiente resolve.",
+"É tão raro e radioativo que só pode ser estudado poucos átomos por vez.",
+"Já foi usado em tintas que brilham no escuro — antes de se descobrir o quanto era perigoso à saúde.",
+"Dá nome a toda a série dos actinídeos.",
+"Homenageia Thor, o deus nórdico do trovão.",
+"Seu nome indica que ele é o 'pai' do actínio: ao decair, transforma-se nele.",
+"O calor liberado pelo seu decaimento ajuda a manter o interior da Terra aquecido.",
+"Seguindo a ordem dos planetas, depois do urânio (Urano) veio o netúnio (Netuno).",
+"Geradores de plutônio alimentam de energia sondas como a Voyager e o robô Perseverance.",
+"Provavelmente há amerício na sua casa: ele está dentro dos detectores de fumaça.",
+"Homenageia Marie e Pierre Curie, os pioneiros dos estudos da radioatividade.",
+"Foi usado como alvo para sintetizar o elemento 117, o tenessino.",
+"É uma fonte de nêutrons tão potente que serve até para ligar reatores nucleares.",
+"Foi encontrado nos destroços do primeiro teste da bomba de hidrogênio, em 1952.",
+"Também foi descoberto nos destroços de 1952 e homenageia o físico Enrico Fermi.",
+"Foi produzido átomo por átomo e homenageia Dmitri Mendeleev, o criador da tabela periódica.",
+"Homenageia Alfred Nobel, o criador do prêmio científico mais famoso do mundo.",
+"Encerra a série dos actinídeos e homenageia Ernest Lawrence, inventor do cíclotron.",
+"Homenageia Ernest Rutherford, o físico que descobriu o núcleo do átomo.",
+"Seu nome é o da cidade russa de Dubna, onde foi sintetizado.",
+"Glenn Seaborg foi homenageado ainda em vida — algo raríssimo na tabela periódica.",
+"Homenageia Niels Bohr — o criador do modelo de camadas eletrônicas que você vê animado nesta página.",
+"Seu nome vem de Hesse, o estado alemão onde fica o laboratório que o sintetizou.",
+"Homenageia Lise Meitner, física fundamental para a descoberta da fissão nuclear.",
+"Seu nome é simplesmente o da cidade alemã de Darmstadt, onde foi criado.",
+"Homenageia Wilhelm Röntgen, o descobridor dos raios X.",
+"Homenageia Nicolau Copérnico, o astrônomo que colocou o Sol no centro do Sistema Solar.",
+"Foi o primeiro elemento descoberto na Ásia: 'Nihon' é o nome do Japão em japonês.",
+"Homenageia o Laboratório Flerov de Reações Nucleares, na Rússia.",
+"Homenageia a região de Moscou, na Rússia, onde foi sintetizado.",
+"Homenageia o Laboratório Nacional Lawrence Livermore, nos Estados Unidos.",
+"Vive por apenas alguns milissegundos antes de se desintegrar.",
+"É o elemento mais pesado já produzido — e, apesar de estar na família dos gases nobres, previsões indicam que pode ser um sólido reativo."
+];
+
+/* ===== Átomo animado (modelo de Bohr) ===== */
+function atomHTML(e){
+  var sh=SHELLS[e[0]-1], n=sh.length;
+  /* Geometria em % do palco: a 1ª órbita nasce sempre bem fora do núcleo
+     (folga radial de 7,5% do palco) e a última cabe com os elétrons dentro. */
+  var nucD = n<=1?30 : n===2?28 : n===3?26 : n===4?24 : 22;
+  var d1 = n<=1?64 : nucD+15;
+  var dLast = Math.min(94, d1+(n-1)*22);
+  var es = n>=6?10:12;
+  var h='<div class="atom" id="atomBox" style="--es:'+es+'px" role="img" aria-label="Modelo atômico de '+e[2]+': núcleo com o símbolo '+e[1]+' e '+n+' camada(s) eletrônica(s) girando com seus elétrons">';
+  h+='<div class="nucleus '+CATS[e[5]].cls+'" style="width:'+nucD+'%"><span>'+e[1]+'</span><small>'+e[0]+' prótons<br>'+e[0]+' elétrons</small></div>';
+  for(var i=0;i<n;i++){
+    var pct=(n<=1?d1:d1+(dLast-d1)*i/(n-1)).toFixed(2);
+    var dur=(6+i*3.4).toFixed(1), dir=(i%2===1)?'reverse':'normal';
+    h+='<div class="orbitPos" style="width:'+pct+'%;height:'+pct+'%"><div class="orbitSpin" style="animation-duration:'+dur+'s;animation-direction:'+dir+'">';
+    for(var k=0;k<sh[i];k++){
+      var ang=(2*Math.PI/sh[i])*k - Math.PI/2;
+      var x=(50+50*Math.cos(ang)).toFixed(2), y=(50+50*Math.sin(ang)).toFixed(2);
+      h+='<span class="electron" style="left:'+x+'%;top:'+y+'%"></span>';
+    }
+    h+='</div></div>';
+  }
+  h+='</div>';
+  return h;
+}
+function shellsHTML(e){
+  var sh=SHELLS[e[0]-1], h='';
+  for(var i=0;i<sh.length;i++){
+    var cap=2*(i+1)*(i+1);
+    h+='<div class="shellrow"><span class="shellname">'+SHELLNAMES[i]+'</span>'
+      +'<div class="shellbar"><i style="width:'+Math.round(sh[i]/cap*100)+'%"></i></div>'
+      +'<span class="shellcount">'+sh[i]+(sh[i]===1?' elétron':' elétrons')+'</span>'
+      +'<span class="shellcap">n = '+(i+1)+' · máx. '+cap+'</span></div>';
+  }
+  h+='<div class="distline"><b>Distribuição por camadas</b><span>'+sh.join(' · ')+'</span></div>';
+  h+='<div class="distline"><b>Configuração eletrônica</b><span>'+e[10]+'</span></div>';
+  return h;
+}
+
+/* ===== Página individual do elemento ===== */
+function showDetail(e, scroll){
+  current=e;
+  document.title=e[2]+' ('+e[1]+') · Tabela Periódica Interativa — UESB';
+  document.querySelectorAll('.el.selected').forEach(function(x){x.classList.remove('selected');});
+  document.querySelectorAll('.el[data-slug="'+e[3]+'"]').forEach(function(x){x.classList.add('selected');});
+  var prev=byNum[e[0]-1], next=byNum[e[0]+1];
+  detail.innerHTML=
+   '<div class="ep-top"><a class="backlink" href="#tabela">← Voltar à tabela</a><span class="ep-crumb">Tabela Periódica / Elemento '+e[0]+' de 118</span></div>'
+  +'<div class="detail-head"><div class="bigcell '+CATS[e[5]].cls+'"><span class="num">Nº atômico '+e[0]+'</span><span class="sym">'+e[1]+'</span><span class="mass">'+e[4]+' u</span></div>'
+  +'<div class="detail-title"><h2>'+e[2]+'</h2><span class="catlabel">'+CATS[e[5]].label+'</span>'
+  +'<p>'+e[17]+'</p>'
+  +'<div class="linkbox"><div><span>Link direto desta página (use no QR code do painel)</span><code>#'+e[3]+'</code></div>'
+  +'<button class="btn" id="copyBtn" type="button">Copiar código do link</button></div>'
+  +'</div></div>'
+  +'<div class="detail-body">'
+  +'<h3>Modelo atômico — camadas eletrônicas</h3>'
+  +'<div class="atomgrid"><div class="atomstage">'+atomHTML(e)
+  +'<div class="atomctl"><button class="btn secondary" id="pauseBtn" type="button">Pausar animação</button></div>'
+  +'<p class="atomnote">Modelo de Bohr: os elétrons giram em camadas ao redor do núcleo. É uma representação simplificada — na realidade, os elétrons ocupam orbitais, regiões de probabilidade.</p></div>'
+  +'<div>'+shellsHTML(e)+'</div></div>'
+  +'<h3>Propriedades</h3><dl class="props">'
+  + prop('Símbolo', e[1]) + prop('Número atômico (Z)', e[0]) + prop('Massa atômica', e[4]+' u')
+  + prop('Grupo', e[6]==='—'?'— (série interna)':e[6]) + prop('Período', e[7])
+  + prop('Configuração eletrônica', e[10]) + prop('Estado físico (25 °C)', e[11])
+  + prop('Densidade', e[12]) + prop('Ponto de fusão', e[13]) + prop('Ponto de ebulição', e[14])
+  + prop('Descoberta', e[15])
+  +'</dl>'
+  +'<div class="secgrid"><div><h3>História e descoberta</h3><p>'+e[16]+'</p></div>'
+  +'<div><h3>Onde aparece e para que serve</h3><p>'+e[17]+'</p></div></div>'
+  +'<div class="curio"><span class="curio-label">Você sabia?</span><p>'+CUR[e[0]-1]+'</p></div>'
+  +'<div class="navrow">'
+  +(prev?'<a class="btn secondary" href="#'+prev[3]+'">← '+prev[1]+' · '+prev[2]+'</a>':'')
+  +'<a class="btn secondary" href="#tabela">↑ Voltar à tabela</a>'
+  +(next?'<a class="btn secondary" href="#'+next[3]+'">'+next[1]+' · '+next[2]+' →</a>':'')
+  +'</div></div>';
+  var cb=document.getElementById('copyBtn');
+  cb.addEventListener('click',function(){
+    var txt='#'+e[3];
+    function done(){ cb.textContent='Copiado! ✓'; setTimeout(function(){cb.textContent='Copiar código do link';},1800); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else { done(); }
+  });
+  var pb=document.getElementById('pauseBtn'), ab=document.getElementById('atomBox');
+  pb.addEventListener('click',function(){
+    var paused=ab.classList.toggle('paused');
+    pb.textContent=paused?'Retomar animação':'Pausar animação';
+  });
+  if(scroll){ detail.scrollIntoView({behavior:'smooth',block:'start'}); }
+}
+
+/* ===== Navegação por abas: Tabela | Calculadora | QR codes | Sobre =====
+   Cada coisa no seu lugar — só a aba ativa aparece. A página de um
+   elemento (#oxigenio etc., destino dos QR codes) é uma tela própria. */
+var TABS={'':'tabela','tabela':'tabela','elementos':'tabela','detalhe':'tabela',
+          'calculadora':'calculadora','indice':'indice','sobre':'sobre'};
+var TABTITLES={tabela:'Tabela Periódica — Painel Interativo UESB',
+               calculadora:'Calculadora científica · Tabela Periódica Interativa',
+               indice:'Índice dos QR codes · Tabela Periódica Interativa',
+               sobre:'Sobre o projeto · Tabela Periódica Interativa'};
+function syncView(){
+  var slug=(location.hash||'').replace('#','').split('/')[0];
+  var e=bySlug[slug];
+  if(e){
+    document.body.classList.add('elpage');
+    document.body.dataset.tab='elemento';
+    showDetail(e,false);
+    window.scrollTo(0,0);
+  } else {
+    document.body.classList.remove('elpage');
+    var tab=TABS[slug]||'tabela';
+    document.body.dataset.tab=tab;
+    document.title=TABTITLES[tab];
+    document.querySelectorAll('[data-panel]').forEach(function(panel){
+      panel.hidden = panel.dataset.panel!==tab;
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll('[data-nav]').forEach(function(a){
+    if(a.dataset.nav===document.body.dataset.tab){ a.setAttribute('aria-current','page'); }
+    else { a.removeAttribute('aria-current'); }
+  });
+}
+window.addEventListener('hashchange', syncView);
+syncView();
+</script>
+<nav class="mobilebar" aria-label="Abas do site">
+  <a class="mb-el" id="mbPrev" href="#tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Anterior</a>
+  <a href="#tabela" data-nav="tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tabela</a>
+  <button class="mb-home" type="button" id="mbSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar</button>
+  <a class="mb-home" href="#calculadora" data-nav="calculadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Calculadora</a>
+  <a class="mb-home" href="#indice" data-nav="indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR codes</a>
+  <a href="#sobre" data-nav="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Sobre</a>
+  <a class="mb-el" id="mbNext" href="#tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>Próximo</a>
+</nav>
+<script>
+(function(){
+  function slugNow(){ return (location.hash||'').replace('#','').split('/')[0]; }
+  function syncBar(){
+    var e=bySlug[slugNow()]; if(!e) return;
+    var p=byNum[e[0]-1], n=byNum[e[0]+1];
+    var mp=document.getElementById('mbPrev'), mn=document.getElementById('mbNext');
+    if(p){ mp.href='#'+p[3]; mp.style.opacity='1'; mp.style.pointerEvents='auto'; } else { mp.removeAttribute('href'); mp.style.opacity='.35'; mp.style.pointerEvents='none'; }
+    if(n){ mn.href='#'+n[3]; mn.style.opacity='1'; mn.style.pointerEvents='auto'; } else { mn.removeAttribute('href'); mn.style.opacity='.35'; mn.style.pointerEvents='none'; }
+  }
+  window.addEventListener('hashchange', syncBar); syncBar();
+  if(typeof syncView==='function') syncView(); /* destaca a aba atual também na barra inferior */
+  document.getElementById('mbSearch').addEventListener('click', function(){
+    if(document.body.dataset.tab!=='tabela'){ location.hash='tabela'; }
+    setTimeout(function(){
+      var c=document.querySelector('.controls'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(function(){ var q=document.getElementById('q'); if(q) q.focus({preventScroll:true}); }, 450);
+    }, 60);
+  });
+})();
+</script>
+<script>
+/* ===== Modos de visualização: tabela / por classe / grade / em linha ===== */
+(function(){
+  function makeCard(e){
+    var a=document.createElement('a');
+    a.className='el '+CATS[e[5]].cls; a.href='#'+e[3]; a.dataset.slug=e[3];
+    a.setAttribute('aria-label', e[0]+' — '+e[2]);
+    a.innerHTML=cellHTML(e);
+    return a;
+  }
+  var viewClasse=document.getElementById('viewClasse');
+  Object.keys(CATS).forEach(function(k){
+    var list=E.filter(function(e){ return e[5]===k; });
+    if(!list.length) return;
+    var sec=document.createElement('section'); sec.className='classgroup';
+    sec.innerHTML='<h3><span class="dot" style="background:var(--c-'+k+')"></span>'+CATS[k].label
+      +' <span class="cg-count">· '+list.length+(list.length===1?' elemento':' elementos')+'</span></h3>';
+    var grid=document.createElement('div'); grid.className='classgrid';
+    list.forEach(function(e){ grid.appendChild(makeCard(e)); });
+    sec.appendChild(grid); viewClasse.appendChild(sec);
+  });
+  var grade=document.createElement('div'); grade.className='gradegrid';
+  E.forEach(function(e){ grade.appendChild(makeCard(e)); });
+  document.getElementById('viewGrade').appendChild(grade);
+
+  var viewLista=document.getElementById('viewLista');
+  E.forEach(function(e){
+    var a=document.createElement('a');
+    a.className='elrow'; a.href='#'+e[3]; a.dataset.slug=e[3];
+    a.setAttribute('aria-label', e[0]+' — '+e[2]);
+    a.innerHTML='<span class="rownum">'+e[0]+'</span>'
+      +'<span class="rowsym '+CATS[e[5]].cls+'">'+e[1]+'</span>'
+      +'<span class="rowmain"><b>'+e[2]+'</b><small>'+CATS[e[5]].label+' · '+e[11]+' · período '+e[7]+'</small></span>'
+      +'<span class="rowmass">'+e[4]+' u</span>';
+    viewLista.appendChild(a);
+  });
+
+  var titles={ tabela:'Os 118 elementos', classe:'Elementos por classe', grade:'Todos os elementos, em grade', lista:'Elementos em linha' };
+  var switchBtns=document.querySelectorAll('.viewswitch button');
+  function setView(v){
+    document.body.dataset.view=v;
+    switchBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view===v?'true':'false'); });
+    document.getElementById('elheadTitle').textContent=titles[v]||titles.tabela;
+    applyFilters();
+  }
+  switchBtns.forEach(function(b){ b.addEventListener('click',function(){ setView(b.dataset.view); }); });
+  setView('tabela');
+})();
+
+/* ===== Calculadora científica (parser próprio, sem eval) ===== */
+(function(){
+  var exprEl=document.getElementById('calcExpr'), resultEl=document.getElementById('calcResult'),
+      modeLabel=document.getElementById('calcModeLabel'), keysEl=document.getElementById('calcKeys');
+  var ans=0, degMode=true, invMode=false, justEq=false, lastResultText='';
+
+  var KEYS=[
+    {t:'sin',ins:'sin(',cls:'k-sci',it:'sin⁻¹',iins:'asin('},
+    {t:'cos',ins:'cos(',cls:'k-sci',it:'cos⁻¹',iins:'acos('},
+    {t:'tan',ins:'tan(',cls:'k-sci',it:'tan⁻¹',iins:'atan('},
+    {t:'(',ins:'(',cls:'k-sci'}, {t:')',ins:')',cls:'k-sci'},
+    {t:'ln',ins:'ln(',cls:'k-sci',it:'eˣ',iins:'e^('},
+    {t:'log',ins:'log(',cls:'k-sci',it:'10ˣ',iins:'10^('},
+    {t:'√',ins:'√(',cls:'k-sci',it:'x³',iins:'^3'},
+    {t:'x²',ins:'^2',cls:'k-sci'}, {t:'xʸ',ins:'^',cls:'k-sci'},
+    {t:'π',ins:'π',cls:'k-sci'}, {t:'e',ins:'e',cls:'k-sci'},
+    {t:'n!',ins:'!',cls:'k-sci'}, {t:'%',ins:'%',cls:'k-sci'},
+    {t:'1/x',ins:'^(-1)',cls:'k-sci'},
+    {t:'7',ins:'7'}, {t:'8',ins:'8'}, {t:'9',ins:'9'},
+    {t:'AC',act:'ac',cls:'k-ac'}, {t:'⌫',act:'back',cls:'k-op'},
+    {t:'4',ins:'4'}, {t:'5',ins:'5'}, {t:'6',ins:'6'},
+    {t:'×',ins:'×',cls:'k-op'}, {t:'÷',ins:'÷',cls:'k-op'},
+    {t:'1',ins:'1'}, {t:'2',ins:'2'}, {t:'3',ins:'3'},
+    {t:'+',ins:'+',cls:'k-op'}, {t:'−',ins:'−',cls:'k-op'},
+    {t:'±',ins:'−'}, {t:'0',ins:'0'}, {t:',',ins:','},
+    {t:'Ans',ins:'Ans',cls:'k-sci'}, {t:'=',act:'eq',cls:'k-eq'}
+  ];
+  var KEYLABELS={'(':'abre parênteses',')':'fecha parênteses','√':'raiz quadrada','x²':'ao quadrado','xʸ':'elevado a','π':'pi','n!':'fatorial','%':'por cento','1/x':'inverso','×':'vezes','÷':'dividido por','+':'mais','−':'menos','±':'mais ou menos',',':'vírgula decimal','⌫':'apagar','=':'igual','AC':'limpar tudo'};
+  KEYS.forEach(function(k){
+    var b=document.createElement('button'); b.type='button'; b.textContent=k.t;
+    b.setAttribute('aria-label',KEYLABELS[k.t]||k.t);
+    if(k.cls) b.className=k.cls;
+    if(k.it){ b.dataset.it=k.it; b.dataset.iins=k.iins; b.dataset.t=k.t; b.dataset.ins=k.ins; }
+    b.addEventListener('click',function(){
+      if(k.act==='ac'){ exprEl.value=''; resultEl.textContent=''; resultEl.classList.remove('err'); justEq=false; exprEl.focus(); return; }
+      if(k.act==='back'){ backspace(); return; }
+      if(k.act==='eq'){ equals(); return; }
+      insertText(invMode&&k.iins?k.iins:k.ins);
+    });
+    keysEl.appendChild(b);
+  });
+  document.querySelectorAll('.calc-consts button').forEach(function(b){
+    b.addEventListener('click',function(){ insertText(b.dataset.ins); });
+  });
+
+  function insertText(txt){
+    if(justEq){
+      exprEl.value=/^[+−\-×÷^%!]/.test(txt)?lastResultText+txt:txt;
+      justEq=false;
+      exprEl.focus(); exprEl.setSelectionRange(exprEl.value.length,exprEl.value.length);
+      preview(); return;
+    }
+    var s=exprEl.selectionStart==null?exprEl.value.length:exprEl.selectionStart;
+    var e2=exprEl.selectionEnd==null?s:exprEl.selectionEnd;
+    exprEl.value=exprEl.value.slice(0,s)+txt+exprEl.value.slice(e2);
+    exprEl.focus();
+    var pos=s+txt.length; exprEl.setSelectionRange(pos,pos);
+    preview();
+  }
+  function backspace(){
+    justEq=false;
+    var s=exprEl.selectionStart==null?exprEl.value.length:exprEl.selectionStart;
+    var e2=exprEl.selectionEnd==null?s:exprEl.selectionEnd;
+    if(s!==e2){ exprEl.value=exprEl.value.slice(0,s)+exprEl.value.slice(e2); }
+    else if(s>0){
+      var before=exprEl.value.slice(0,s), cut=1;
+      ['asin(','acos(','atan(','sin(','cos(','tan(','ln(','log(','√(','Ans','^(-1)'].forEach(function(tok){
+        if(before.slice(-tok.length)===tok) cut=tok.length;
+      });
+      exprEl.value=before.slice(0,before.length-cut)+exprEl.value.slice(s);
+      s=s-cut;
+    }
+    exprEl.focus(); exprEl.setSelectionRange(s,s);
+    preview();
+  }
+
+  /* --- avaliador de expressões --- */
+  function gamma(z){
+    var c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+    if(z<0.5) return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+    z-=1; var x=c[0],i,t;
+    for(i=1;i<9;i++) x+=c[i]/(z+i);
+    t=z+7.5;
+    return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+  }
+  function applyFn(name,v){
+    var d=degMode?Math.PI/180:1;
+    switch(name){
+      case 'sin': return Math.sin(v*d);
+      case 'cos': return Math.cos(v*d);
+      case 'tan': return Math.tan(v*d);
+      case 'asin': return Math.asin(v)/d;
+      case 'acos': return Math.acos(v)/d;
+      case 'atan': return Math.atan(v)/d;
+      case 'ln': return Math.log(v);
+      case 'log': return Math.log10(v);
+      case 'sqrt': return Math.sqrt(v);
+    }
+    throw new Error('fn');
+  }
+  function tokenize(src){
+    var s=src.replace(/\s+/g,''), toks=[], i=0;
+    while(i<s.length){
+      var ch=s[i], rest=s.slice(i), m;
+      if(/[0-9]/.test(ch)||((ch==='.'||ch===',')&&/[0-9]/.test(s[i+1]||''))){
+        m=rest.match(/^[0-9]*[.,]?[0-9]+(?:[eE][+-]?[0-9]+)?/);
+        toks.push({t:'num',v:parseFloat(m[0].replace(',','.'))}); i+=m[0].length;
+      } else if(/[a-zA-Z]/.test(ch)){
+        m=rest.match(/^[a-zA-Z]+/); var w=m[0];
+        if(w==='e') toks.push({t:'num',v:Math.E});
+        else if(w==='Ans'||w==='ans') toks.push({t:'num',v:ans});
+        else if(['sin','cos','tan','asin','acos','atan','ln','log','sqrt'].indexOf(w)>-1) toks.push({t:'fn',v:w});
+        else throw new Error('nome');
+        i+=w.length;
+      } else if(ch==='π'){ toks.push({t:'num',v:Math.PI}); i++; }
+      else if(ch==='√'){ toks.push({t:'fn',v:'sqrt'}); i++; }
+      else if(ch==='×'||ch==='*'){ toks.push({t:'op',v:'*'}); i++; }
+      else if(ch==='÷'||ch==='/'){ toks.push({t:'op',v:'/'}); i++; }
+      else if(ch==='−'||ch==='-'){ toks.push({t:'op',v:'-'}); i++; }
+      else if(ch==='+'||ch==='^'||ch==='!'||ch==='%'||ch==='('||ch===')'){ toks.push({t:'op',v:ch}); i++; }
+      else if(ch==='²'){ toks.push({t:'op',v:'^'}); toks.push({t:'num',v:2}); i++; }
+      else throw new Error('caractere');
+    }
+    return toks;
+  }
+  function evaluate(src){
+    var toks=tokenize(src), pos=0;
+    function peek(){ return toks[pos]; }
+    function isOp(v){ var t=peek(); return t&&t.t==='op'&&t.v===v; }
+    function parseExpr(){
+      var v=parseMul();
+      while(isOp('+')||isOp('-')){ var op=toks[pos++].v, r=parseMul(); v=op==='+'?v+r:v-r; }
+      return v;
+    }
+    function startsPrimary(){ var t=peek(); return t&&(t.t==='num'||t.t==='fn'||(t.t==='op'&&t.v==='(')); }
+    function parseMul(){
+      var v=parseUnary();
+      for(;;){
+        if(isOp('*')||isOp('/')){ var op=toks[pos++].v, r=parseUnary(); v=op==='*'?v*r:v/r; }
+        else if(startsPrimary()){ v=v*parseUnary(); }
+        else break;
+      }
+      return v;
+    }
+    function parseUnary(){
+      if(isOp('-')){ pos++; return -parseUnary(); }
+      if(isOp('+')){ pos++; return parseUnary(); }
+      return parsePower();
+    }
+    function parsePower(){
+      var base=parsePostfix();
+      if(isOp('^')){ pos++; return Math.pow(base,parseUnary()); }
+      return base;
+    }
+    function parsePostfix(){
+      var v=parsePrimary();
+      for(;;){
+        if(isOp('!')){ pos++; if(v<0&&Math.floor(v)===v) throw new Error('fatorial'); v=gamma(v+1); }
+        else if(isOp('%')){ pos++; v=v/100; }
+        else break;
+      }
+      return v;
+    }
+    function parsePrimary(){
+      var t=peek(); if(!t) throw new Error('fim');
+      if(t.t==='num'){ pos++; return t.v; }
+      if(t.t==='fn'){
+        pos++;
+        if(!isOp('(')) throw new Error('(');
+        pos++; var v=parseExpr();
+        if(!isOp(')')) throw new Error(')');
+        pos++; return applyFn(t.v,v);
+      }
+      if(t.t==='op'&&t.v==='('){
+        pos++; var v2=parseExpr();
+        if(!isOp(')')) throw new Error(')');
+        pos++; return v2;
+      }
+      throw new Error('sintaxe');
+    }
+    var out=parseExpr();
+    if(pos<toks.length) throw new Error('sobra');
+    if(typeof out!=='number'||isNaN(out)||!isFinite(out)) throw new Error('resultado');
+    return out;
+  }
+  function format(v){
+    if(v===0) return '0';
+    var r=parseFloat(v.toPrecision(12)), a=Math.abs(r), s;
+    if(a>=1e12||a<1e-9){
+      s=r.toExponential(8).replace(/\.?0+e/,'e');
+      var parts=s.split('e');
+      return parts[0].replace('.',',').replace('-','−')+'×10^'+parts[1].replace('+','');
+    }
+    s=String(r).replace('.',',').replace('-','−');
+    return s;
+  }
+  function preview(){
+    resultEl.classList.remove('err');
+    if(!exprEl.value.trim()){ resultEl.textContent=''; return; }
+    try{ resultEl.textContent='= '+format(evaluate(exprEl.value)); }
+    catch(err){ resultEl.textContent=''; }
+  }
+  function equals(){
+    if(!exprEl.value.trim()) return;
+    try{
+      var v=evaluate(exprEl.value);
+      ans=v; lastResultText=format(v); justEq=true;
+      resultEl.classList.remove('err');
+      resultEl.textContent='= '+lastResultText;
+      addHistory(exprEl.value,lastResultText);
+    }catch(err){
+      resultEl.classList.add('err');
+      resultEl.textContent='Erro — confira a expressão';
+    }
+  }
+  function addHistory(expr,res){
+    var box=document.getElementById('calcHistoryBox'), ul=document.getElementById('calcHistory');
+    box.hidden=false;
+    var li=document.createElement('li'), b=document.createElement('button');
+    b.type='button'; b.textContent=expr+' = '+res; b.title='Reusar esta conta';
+    b.addEventListener('click',function(){
+      exprEl.value=expr; justEq=false; exprEl.focus();
+      exprEl.setSelectionRange(exprEl.value.length,exprEl.value.length);
+      preview();
+    });
+    li.appendChild(b);
+    ul.insertBefore(li,ul.firstChild);
+    while(ul.children.length>8) ul.removeChild(ul.lastChild);
+  }
+  exprEl.addEventListener('input',function(){ justEq=false; preview(); });
+  exprEl.addEventListener('keydown',function(ev){
+    if(ev.key==='Enter'){ ev.preventDefault(); equals(); }
+    if(ev.key==='Escape'){ exprEl.value=''; resultEl.textContent=''; justEq=false; }
+  });
+  var degBtn=document.getElementById('calcDeg');
+  degBtn.addEventListener('click',function(){
+    degMode=!degMode;
+    degBtn.textContent=degMode?'DEG':'RAD';
+    degBtn.setAttribute('aria-pressed',degMode?'true':'false');
+    modeLabel.textContent=degMode?'DEG':'RAD';
+    preview();
+  });
+  var invBtn=document.getElementById('calcInv');
+  invBtn.addEventListener('click',function(){
+    invMode=!invMode;
+    invBtn.setAttribute('aria-pressed',invMode?'true':'false');
+    keysEl.querySelectorAll('button[data-it]').forEach(function(b){
+      b.textContent=invMode?b.dataset.it:b.dataset.t;
+      b.setAttribute('aria-label',invMode?b.dataset.it:(KEYLABELS[b.dataset.t]||b.dataset.t));
+    });
+  });
+  var copyBtn=document.getElementById('calcCopy');
+  copyBtn.addEventListener('click',function(){
+    var txt=lastResultText||resultEl.textContent.replace(/^=\s*/,'');
+    if(!txt) return;
+    function done(){ copyBtn.textContent='Copiado! ✓'; setTimeout(function(){ copyBtn.textContent='Copiar resultado'; },1600); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else done();
+  });
+})();
+</script>
+</body>
+</html>
