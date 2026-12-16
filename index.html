@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Tabela Periódica — Painel Interativo UESB</title>
+<title>Química Fora da Caixa — Tabela Periódica Interativa · CETIB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -643,7 +643,8 @@ body.elpage .mobilebar .mb-el{ display:flex; }
   <section class="about tabpanel" id="sobre" data-panel="sobre" aria-label="Sobre o projeto" hidden>
   <header class="hero">
     <p class="eyebrow">Projeto de extensão · Química · UESB</p>
-    <h1>Tabela Periódica Interativa</h1>
+    <h1>Química Fora da Caixa: do Elemento à Aplicação</h1>
+    <p class="lead"><strong>Uma proposta de tabela periódica interativa</strong> — Colégio Estadual de Tempo Integral de Brumado (CETIB).</p>
     <p class="lead">Cada casa do painel 3D exposto na escola tem um QR code que leva direto à página do elemento: modelo atômico animado com as camadas eletrônicas e os elétrons em órbita, propriedades químicas, história, curiosidades e onde ele aparece no seu dia a dia.</p>
     <div class="hero-meta">
       <span class="pill"><strong>118</strong>&nbsp;elementos</span>
@@ -659,7 +660,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
 
     <div class="about-block">
       <h2>O projeto</h2>
-      <p>Este site faz parte de um projeto de extensão do curso de Química da UESB: um painel 3D grande da tabela periódica, feito para ser exposto em uma escola pública. A ideia é tirar a tabela da parede e da decoreba — cada casa do painel tem um QR code, e ao apontar a câmera do celular para ele, o estudante abre direto a página daquele elemento.</p>
+      <p>Este site faz parte do projeto <strong>“Química Fora da Caixa: do Elemento à Aplicação — Uma Proposta de Tabela Periódica Interativa”</strong>, do curso de Química da UESB, desenvolvido para o <strong>Colégio Estadual de Tempo Integral de Brumado (CETIB)</strong>: um painel 3D grande da tabela periódica, feito para ser exposto na escola. A ideia é tirar a tabela da parede e da decoreba — cada casa do painel tem um QR code, e ao apontar a câmera do celular para ele, o estudante abre direto a página daquele elemento.</p>
       <p>Na página de cada um dos 118 elementos dá para ver o modelo atômico animado, com as camadas eletrônicas e os elétrons em órbita, além das propriedades químicas, da história da descoberta, de curiosidades e de onde o elemento aparece no dia a dia. Assim, o painel físico e o celular trabalham juntos: um mostra onde o elemento mora na tabela, o outro conta a história dele.</p>
     </div>
 
@@ -699,7 +700,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
   </section>
 
   <footer>
-    <p>Projeto do painel 3D da tabela periódica — curso de Química da UESB, para exposição em escola pública. Brenno Yves Moura Gonçalves, Liliane e Profa. Dra. Sulene Alves Araújo. Dados de referência: valores consagrados da tabela periódica (IUPAC); massas atômicas entre colchetes indicam o isótopo mais estável de elementos sem isótopos estáveis.</p>
+    <p>“Química Fora da Caixa: do Elemento à Aplicação — Uma Proposta de Tabela Periódica Interativa” — curso de Química da UESB, para o Colégio Estadual de Tempo Integral de Brumado (CETIB). Brenno Yves Moura Gonçalves, Liliane e Profa. Dra. Sulene Alves Araújo. Dados de referência: valores consagrados da tabela periódica (IUPAC); massas atômicas entre colchetes indicam o isótopo mais estável de elementos sem isótopos estáveis.</p>
   </footer>
 </div>
 
@@ -1179,7 +1180,7 @@ var TABS={'':'tabela','tabela':'tabela','elementos':'tabela','detalhe':'tabela',
 var TABTITLES={tabela:'Tabela Periódica — Painel Interativo UESB',
                calculadora:'Calculadora científica · Tabela Periódica Interativa',
                indice:'Índice dos QR codes · Tabela Periódica Interativa',
-               sobre:'Sobre o projeto · Tabela Periódica Interativa'};
+               sobre:'Sobre o projeto · Química Fora da Caixa'};
 function syncView(){
   var slug=(location.hash||'').replace('#','').split('/')[0];
   var e=bySlug[slug];
