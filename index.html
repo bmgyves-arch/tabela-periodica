@@ -811,7 +811,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
       <div class="mol-row">
         <button type="button" class="mol-chip" id="molCompleteH">Completar com H</button>
       </div>
-      <p class="mol-help">Toque num átomo da paleta para adicioná-lo. Com “Ligar átomos”, toque em dois átomos para criar a ligação. Arraste um átomo para mover; arraste o fundo para girar a molécula. Errou? Use a Borracha para apagar um átomo ou ligação, ou Desfazer para voltar a última ação.</p>
+      <p class="mol-help">Toque num átomo da paleta para adicioná-lo. Com “Ligar átomos”, toque em dois átomos para criar a ligação. Arraste um átomo para mover; arraste o fundo para girar a molécula. Errou? Use a Borracha para apagar um átomo ou ligação (toque nela de novo para desligar), ou Desfazer para voltar a última ação.</p>
     </div>
     <p class="mol-name" id="molName3d"></p>
     <div class="mol-info" id="molInfo3d"></div>
@@ -840,7 +840,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
     <div class="mol-row">
       <button type="button" class="mol-chip" id="molTo3d">Ver meu desenho em 3D</button>
     </div>
-    <p class="mol-help">Como no caderno: escolha o átomo e toque na folha para colocá-lo; com “Ligar”, toque em dois átomos. Errou? A Borracha apaga átomo ou ligação e o Desfazer volta a última ação. Os hidrogênios que faltam para completar a valência aparecem escritos junto do átomo (ex.: CH₃) e já entram na fórmula.</p>
+    <p class="mol-help">Como no caderno: escolha o átomo e toque na folha para colocá-lo; com “Ligar”, toque em dois átomos. Errou? A Borracha apaga átomo ou ligação (toque nela de novo para desligar) e o Desfazer volta a última ação. Os hidrogênios que faltam para completar a valência aparecem escritos junto do átomo (ex.: CH₃) e já entram na fórmula.</p>
     <p class="mol-name" id="molName2d"></p>
     <div class="mol-info" id="molInfo2d"></div>
     <ul class="mol-tips" id="molTips2d" aria-live="polite"></ul>
@@ -1235,6 +1235,23 @@ function grupo(sel,attr,fn){
     });
   });
 }
+/* Ferramentas com alternância: tocar de novo na ferramenta ativa
+   (borracha, ligar, mover) volta para a ferramenta padrão. */
+function marcarFerramenta(sel,attr,valor){
+  document.querySelectorAll(sel).forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset[attr]===valor?"true":"false");
+  });
+}
+function setTool3(v){tool3=v;sel3=-1;marcarFerramenta("[data-moltool3d]","moltool3d",v);desenhar3d();}
+function setTool2(v){tool2=v;sel2=-1;marcarFerramenta("[data-moltool2d]","moltool2d",v);desenhar2d();}
+function grupoFerramenta(sel,attr,padrao,atual,aplicar){
+  document.querySelectorAll(sel).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var v=btn.dataset[attr];
+      aplicar(v===atual()&&v!==padrao?padrao:v);
+    });
+  });
+}
 var presetsEl=document.getElementById("molPresets");
 PRESETS.forEach(function(p,i){
   var b=document.createElement("button");b.type="button";b.className="mol-chip";b.textContent=p.nome;
@@ -1263,17 +1280,18 @@ function paleta(elId,aoTocar){
   });
 }
 paleta("molPalette3d",function(sym){
+  if(tool3!=="mover")setTool3("mover");
   pushHist3();
   var ang=Math.random()*Math.PI*2;
   atoms3.push(A(sym,Math.cos(ang)*1.1,Math.sin(ang)*1.1,(Math.random()-0.5)*1.2));
   nomeAtual="";curioAtual="";atualizar3d();
 });
-paleta("molPalette2d",function(sym){selEl2=sym;});
+paleta("molPalette2d",function(sym){selEl2=sym;if(tool2!=="atomo")setTool2("atomo");});
 grupo("[data-molstyle]","molstyle",function(v){estilo=v;desenhar3d();});
-grupo("[data-moltool3d]","moltool3d",function(v){tool3=v;sel3=-1;desenhar3d();});
-grupo("[data-molorder3d]","molorder3d",function(v){order3=+v;});
-grupo("[data-moltool2d]","moltool2d",function(v){tool2=v;sel2=-1;desenhar2d();});
-grupo("[data-molorder2d]","molorder2d",function(v){order2=+v;});
+grupoFerramenta("[data-moltool3d]","moltool3d","mover",function(){return tool3;},setTool3);
+grupo("[data-molorder3d]","molorder3d",function(v){order3=+v;if(tool3==="apagar")setTool3("ligar");});
+grupoFerramenta("[data-moltool2d]","moltool2d","atomo",function(){return tool2;},setTool2);
+grupo("[data-molorder2d]","molorder2d",function(v){order2=+v;if(tool2==="borracha")setTool2("ligar");});
 document.getElementById("molSpin").addEventListener("click",function(){
   girando=!girando;this.setAttribute("aria-pressed",girando?"true":"false");
 });
