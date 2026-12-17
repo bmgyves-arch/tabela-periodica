@@ -683,6 +683,61 @@ body.elpage .mobilebar .mb-el{ display:flex; }
 .pah-form{font-family:"IBM Plex Mono",monospace;font-weight:700;margin:4px 0 0}
 .pah-mass{color:var(--muted);margin:2px 0 0;font-size:.92rem}
 </style>
+
+<style>
+/* Calculadora compacta + laboratório */
+.calc{padding:18px 16px 16px;margin-top:26px}
+.calc h2{font-size:clamp(1.35rem,3vw,1.8rem)}
+.calc .calc-sub{margin-top:4px;font-size:.92rem}
+.calc-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:520px;margin:14px auto 0;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:5px}
+.calc-switch button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer}
+.calc-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.calc-box{margin-top:12px}
+.calc-display{padding:8px 12px 7px;border-radius:14px}
+.calc-display input{font-size:1.15rem;min-height:1.7rem}
+.calc-resultrow{min-height:1.9rem}
+.calc-result{font-size:1.35rem}
+.calc-tools{gap:6px;margin-top:8px}
+.calc-tools button{min-height:38px;border-radius:10px;padding:5px}
+.calc-keys{gap:6px;margin-top:8px}
+.calc-keys button{min-height:45px;border-radius:11px;font-size:1rem;padding:4px 2px}
+.calc-keys .k-sci{font-size:.9rem}.calc-keys .k-op{font-size:1.1rem}.calc-keys .k-eq{font-size:1.15rem}
+.calc-consts{gap:6px;margin-top:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.calc-consts span{font-size:.78rem;white-space:nowrap}
+.calc-consts button{min-height:34px;padding:4px 11px;font-size:.82rem;white-space:nowrap}
+.calc-history{margin-top:10px}
+.lab-wrap{max-width:680px;margin:14px auto 0}
+.lab-menu{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.lab-menu button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--ink);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;padding:7px}
+.lab-menu button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.lab-card{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface)}
+.lab-card h3{font-size:1.15rem;margin:0}
+.lab-formula{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:700;margin:5px 0 12px}
+.lab-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lab-field{display:grid;gap:5px;font-size:.86rem;font-weight:700;color:var(--muted)}
+.lab-field.wide{grid-column:1/-1}
+.lab-field input,.lab-field select{width:100%;box-sizing:border-box;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--ink);font:inherit;font-size:1rem;padding:8px 10px}
+.lab-field input:focus,.lab-field select:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.lab-actions{display:flex;gap:8px;margin-top:13px}
+.lab-actions button{min-height:44px;border-radius:11px;font:inherit;font-weight:800;cursor:pointer;padding:8px 16px}
+.lab-go{flex:1;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.lab-clear{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.lab-result{margin-top:13px;border-radius:13px;background:var(--accent-soft);padding:12px 14px;line-height:1.45;overflow-wrap:anywhere}
+.lab-result:empty{display:none}
+.lab-result b{font-size:1.12rem}
+.lab-result small{display:block;color:var(--muted);margin-top:4px}
+.lab-result.err{background:transparent;border:1px solid #c0392b;color:#c0392b}
+@media(prefers-color-scheme:dark){.lab-result.err{color:#ff8a7a;border-color:#ff8a7a}}
+.lab-comp{margin:8px 0 0;padding-left:18px}
+@media(max-width:560px){
+ .calc{padding:14px 10px 12px;margin-top:16px}
+ .calc .calc-sub{font-size:.86rem}
+ .calc-keys button{min-height:43px}
+ .lab-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lab-card{padding:13px}
+ .lab-fields{grid-template-columns:1fr 1fr;gap:8px}
+}
+</style>
 </head>
 <body data-view="grade">
 <header class="topbar">
@@ -756,9 +811,13 @@ body.elpage .mobilebar .mb-el{ display:flex; }
   <section class="detail" id="detalhe" aria-live="polite"></section>
 
   <section class="calc tabpanel" id="calculadora" data-panel="calculadora" aria-label="Calculadora científica" hidden>
-    <h2>Calculadora científica</h2>
-    <p class="calc-sub">Trigonométricas, logaritmos, potências, fatorial e constantes — para as contas de laboratório, de prova e do dia a dia.</p>
-    <div class="calc-box">
+    <h2>Calculadoras</h2>
+    <p class="calc-sub">A científica compacta e as contas rápidas de laboratório, tudo no mesmo lugar.</p>
+    <div class="calc-switch" role="group" aria-label="Tipo de calculadora">
+      <button type="button" data-calcmode="cientifica" aria-pressed="true">Científica</button>
+      <button type="button" data-calcmode="laboratorio" aria-pressed="false">Laboratório</button>
+    </div>
+    <div class="calc-box" id="calcSciPanel">
       <div class="calc-display">
         <input id="calcExpr" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0" aria-label="Expressão da calculadora">
         <div class="calc-resultrow"><span class="calc-mode" id="calcModeLabel">DEG</span><span class="calc-result" id="calcResult" aria-live="polite"></span></div>
@@ -781,6 +840,96 @@ body.elpage .mobilebar .mb-el{ display:flex; }
         <h3>Contas recentes</h3>
         <ul id="calcHistory"></ul>
       </div>
+    </div>
+
+    <div class="lab-wrap" id="calcLabPanel" hidden>
+      <div class="lab-menu" role="group" aria-label="Calculadoras de laboratório">
+        <button type="button" data-lab="mols" aria-pressed="true">Mols e massa</button>
+        <button type="button" data-lab="molar" aria-pressed="false">Massa molar</button>
+        <button type="button" data-lab="concentracao" aria-pressed="false">Concentração</button>
+        <button type="button" data-lab="diluicao" aria-pressed="false">Diluição</button>
+        <button type="button" data-lab="ph" aria-pressed="false">pH e pOH</button>
+        <button type="button" data-lab="rendimento" aria-pressed="false">Rendimento</button>
+        <button type="button" data-lab="regra3" aria-pressed="false">Regra de três</button>
+      </div>
+
+      <section class="lab-card" data-labpanel="mols">
+        <h3>Número de mols e massa</h3><p class="lab-formula">n = m ÷ M &nbsp;·&nbsp; m = n × M</p>
+        <div class="lab-fields">
+          <label class="lab-field">Massa m (g)<input id="labMassa" inputmode="decimal" placeholder="Ex.: 10"></label>
+          <label class="lab-field">Massa molar M (g/mol)<input id="labMassaMolar" inputmode="decimal" placeholder="Ex.: 58,44"></label>
+          <label class="lab-field wide">Quantidade n (mol)<input id="labMols" inputmode="decimal" placeholder="Deixe vazio para calcular"></label>
+        </div>
+        <p class="lab-formula" style="margin-top:10px">Preencha dois campos; o terceiro é calculado.</p>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="mols">Calcular</button><button class="lab-clear" type="button" data-labclear="mols">Limpar</button></div>
+        <div class="lab-result" id="labResMols" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="molar" hidden>
+        <h3>Massa molar pela fórmula</h3><p class="lab-formula">M = soma das massas dos átomos</p>
+        <div class="lab-fields"><label class="lab-field wide">Fórmula química<input id="labFormula" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Ex.: H2SO4, Ca(OH)2 ou C6H12O6"></label></div>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="molar">Calcular</button><button class="lab-clear" type="button" data-labclear="molar">Limpar</button></div>
+        <div class="lab-result" id="labResMolar" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="concentracao" hidden>
+        <h3>Concentração molar</h3><p class="lab-formula">C = n ÷ V</p>
+        <div class="lab-fields">
+          <label class="lab-field">Quantidade n (mol)<input id="labConcN" inputmode="decimal" placeholder="Ex.: 0,5"></label>
+          <label class="lab-field">Volume V<input id="labConcV" inputmode="decimal" placeholder="Ex.: 250"></label>
+          <label class="lab-field">Unidade do volume<select id="labConcUnit"><option value="mL">mL</option><option value="L">L</option></select></label>
+          <label class="lab-field">Concentração C (mol/L)<input id="labConcC" inputmode="decimal" placeholder="Deixe vazio para calcular"></label>
+        </div>
+        <p class="lab-formula" style="margin-top:10px">Preencha dois valores entre n, V e C.</p>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="concentracao">Calcular</button><button class="lab-clear" type="button" data-labclear="concentracao">Limpar</button></div>
+        <div class="lab-result" id="labResConc" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="diluicao" hidden>
+        <h3>Diluição</h3><p class="lab-formula">C₁ × V₁ = C₂ × V₂</p>
+        <div class="lab-fields">
+          <label class="lab-field">C₁ inicial (mol/L)<input id="labDilC1" inputmode="decimal"></label>
+          <label class="lab-field">V₁ inicial<input id="labDilV1" inputmode="decimal"></label>
+          <label class="lab-field">C₂ final (mol/L)<input id="labDilC2" inputmode="decimal"></label>
+          <label class="lab-field">V₂ final<input id="labDilV2" inputmode="decimal"></label>
+          <label class="lab-field wide">Unidade dos volumes<select id="labDilUnit"><option value="mL">mL</option><option value="L">L</option></select></label>
+        </div>
+        <p class="lab-formula" style="margin-top:10px">Preencha três campos; o quarto é calculado.</p>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="diluicao">Calcular</button><button class="lab-clear" type="button" data-labclear="diluicao">Limpar</button></div>
+        <div class="lab-result" id="labResDil" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="ph" hidden>
+        <h3>pH, pOH e [H⁺]</h3><p class="lab-formula">pH = −log [H⁺] &nbsp;·&nbsp; pH + pOH = 14</p>
+        <div class="lab-fields">
+          <label class="lab-field">[H⁺] (mol/L)<input id="labH" inputmode="decimal" placeholder="Ex.: 0,01 ou 1e-3"></label>
+          <label class="lab-field">pH<input id="labPH" inputmode="decimal" placeholder="Ex.: 2"></label>
+          <label class="lab-field wide">pOH<input id="labPOH" inputmode="decimal" placeholder="Preencha só um dos três"></label>
+        </div>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="ph">Calcular</button><button class="lab-clear" type="button" data-labclear="ph">Limpar</button></div>
+        <div class="lab-result" id="labResPH" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="rendimento" hidden>
+        <h3>Rendimento percentual</h3><p class="lab-formula">Rendimento = massa real ÷ massa teórica × 100</p>
+        <div class="lab-fields">
+          <label class="lab-field">Massa real obtida<input id="labRendReal" inputmode="decimal" placeholder="Ex.: 8,5"></label>
+          <label class="lab-field">Massa teórica esperada<input id="labRendTeor" inputmode="decimal" placeholder="Ex.: 10"></label>
+        </div>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="rendimento">Calcular</button><button class="lab-clear" type="button" data-labclear="rendimento">Limpar</button></div>
+        <div class="lab-result" id="labResRend" aria-live="polite"></div>
+      </section>
+
+      <section class="lab-card" data-labpanel="regra3" hidden>
+        <h3>Regra de três simples</h3><p class="lab-formula">a → b &nbsp;·&nbsp; c → x &nbsp;·&nbsp; x = b × c ÷ a</p>
+        <div class="lab-fields">
+          <label class="lab-field">a<input id="labR3A" inputmode="decimal"></label>
+          <label class="lab-field">b<input id="labR3B" inputmode="decimal"></label>
+          <label class="lab-field wide">c<input id="labR3C" inputmode="decimal"></label>
+        </div>
+        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="regra3">Calcular</button><button class="lab-clear" type="button" data-labclear="regra3">Limpar</button></div>
+        <div class="lab-result" id="labResR3" aria-live="polite"></div>
+      </section>
     </div>
   </section>
 
@@ -2756,6 +2905,155 @@ syncView();
       if(msg) msg.innerHTML='<b>'+formula+'</b> — '+words[btn.dataset.v]+'.';
     });
   });
+})();
+</script>
+
+<script>
+/* ===== Calculadoras de laboratório ===== */
+(function(){
+  var sci=document.getElementById('calcSciPanel'), lab=document.getElementById('calcLabPanel');
+  if(!sci||!lab) return;
+  document.querySelectorAll('[data-calcmode]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var isLab=b.dataset.calcmode==='laboratorio';
+      sci.hidden=isLab; lab.hidden=!isLab;
+      document.querySelectorAll('[data-calcmode]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    });
+  });
+  document.querySelectorAll('[data-lab]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('[data-lab]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      document.querySelectorAll('[data-labpanel]').forEach(function(p){p.hidden=p.dataset.labpanel!==b.dataset.lab;});
+    });
+  });
+  function $(id){return document.getElementById(id);}
+  function parseNum(v){
+    if(v==null) return NaN;
+    var t=String(v).trim().replace(/\s+/g,'').replace(/×10\^?/g,'e').replace(/x10\^?/gi,'e');
+    if(!t) return NaN;
+    if(t.indexOf(',')>=0 && t.indexOf('.')>=0) t=t.replace(/\./g,'').replace(',','.');
+    else t=t.replace(',','.');
+    return Number(t);
+  }
+  function val(id){return parseNum($(id).value);}
+  function fmt(x){
+    if(!isFinite(x)) return '—';
+    if(x!==0 && (Math.abs(x)>=1e7 || Math.abs(x)<1e-4)){
+      var p=x.toExponential(4).split('e');
+      return p[0].replace(/\.?0+$/,'').replace('.',',')+' × 10^'+p[1].replace('+','');
+    }
+    return String(Math.round(x*1e6)/1e6).replace('.',',');
+  }
+  function show(id,html,err){var el=$(id);el.innerHTML=html;el.className='lab-result'+(err?' err':'');}
+  function fail(id,msg){show(id,msg,true);}
+  function positive(id,x,name){if(!isFinite(x)||x<=0){fail(id,'Confira '+name+': use um número maior que zero.');return false;}return true;}
+
+  function calcMols(){
+    var m=val('labMassa'),M=val('labMassaMolar'),n=val('labMols'),filled=[m,M,n].filter(isFinite).length;
+    if(filled<2) return fail('labResMols','Preencha dois campos para calcular o terceiro.');
+    if(!isFinite(n)){ if(!positive('labResMols',m,'a massa')||!positive('labResMols',M,'a massa molar'))return; n=m/M; $('labMols').value=fmt(n); }
+    else if(!isFinite(m)){ if(!positive('labResMols',n,'a quantidade')||!positive('labResMols',M,'a massa molar'))return; m=n*M; $('labMassa').value=fmt(m); }
+    else if(!isFinite(M)){ if(!positive('labResMols',m,'a massa')||!positive('labResMols',n,'a quantidade'))return; M=m/n; $('labMassaMolar').value=fmt(M); }
+    else if(!positive('labResMols',m,'a massa')||!positive('labResMols',M,'a massa molar')||!positive('labResMols',n,'a quantidade'))return;
+    var moleculas=n*6.02214076e23;
+    show('labResMols','<b>n = '+fmt(n)+' mol</b><small>m = '+fmt(m)+' g · M = '+fmt(M)+' g/mol<br>Número de partículas ≈ '+fmt(moleculas)+' (n × 6,022 × 10^23)</small>');
+  }
+
+  var masses={};
+  if(typeof E!=='undefined') E.forEach(function(e){masses[e[1]]={nome:e[2],massa:parseNum(String(e[4]).replace(/[\[\]]/g,''))};});
+  function parseFormula(src){
+    var s=String(src||'').trim().replace(/\s+/g,'').replace(/[·.]/g,'·');
+    if(!s) throw new Error('Digite uma fórmula, como H2SO4.');
+    var i=0;
+    function number(){var st=i;while(i<s.length&&/[0-9]/.test(s[i]))i++;return st===i?1:parseInt(s.slice(st,i),10);}
+    function group(end){
+      var comp={};
+      while(i<s.length&&s[i]!==end){
+        if(s[i]==='·'){i++;var coef=number(),sub=group(end);Object.keys(sub).forEach(function(k){comp[k]=(comp[k]||0)+sub[k]*coef;});break;}
+        if('([{'.indexOf(s[i])>=0){var close={ '(':')','[':']','{':'}'}[s[i]];i++;var inner=group(close);if(s[i]!==close)throw new Error('Feche os parênteses da fórmula.');i++;var mult=number();Object.keys(inner).forEach(function(k){comp[k]=(comp[k]||0)+inner[k]*mult;});}
+        else if(/[A-Z]/.test(s[i])){var sym=s[i++];if(i<s.length&&/[a-z]/.test(s[i]))sym+=s[i++];if(!masses[sym])throw new Error('Não reconheci o elemento “'+sym+'”. Confira maiúsculas e minúsculas.');comp[sym]=(comp[sym]||0)+number();}
+        else throw new Error('Não entendi o caractere “'+s[i]+'” na fórmula.');
+      }
+      return comp;
+    }
+    var comp=group(null);
+    if(i<s.length) throw new Error('Confira os parênteses da fórmula.');
+    if(!Object.keys(comp).length) throw new Error('Digite uma fórmula, como H2SO4.');
+    return comp;
+  }
+  function calcMolar(){
+    try{
+      var comp=parseFormula($('labFormula').value),total=0,items=[];
+      Object.keys(comp).forEach(function(sym){var q=comp[sym],sub=q*masses[sym].massa;total+=sub;items.push('<li>'+sym+' ('+masses[sym].nome+'): '+q+' × '+fmt(masses[sym].massa)+' = '+fmt(sub)+' g/mol</li>');});
+      show('labResMolar','<b>M = '+fmt(total)+' g/mol</b><ul class="lab-comp">'+items.join('')+'</ul>');
+    }catch(e){fail('labResMolar',e.message);}
+  }
+
+  function calcConc(){
+    var n=val('labConcN'),V=val('labConcV'),C=val('labConcC'),unit=$('labConcUnit').value,filled=[n,V,C].filter(isFinite).length;
+    if(filled<2)return fail('labResConc','Preencha dois valores entre n, V e C.');
+    var Vl=isFinite(V)?(unit==='mL'?V/1000:V):NaN;
+    if(!isFinite(C)){if(!positive('labResConc',n,'a quantidade')||!positive('labResConc',V,'o volume'))return;C=n/Vl;$('labConcC').value=fmt(C);}
+    else if(!isFinite(n)){if(!positive('labResConc',C,'a concentração')||!positive('labResConc',V,'o volume'))return;n=C*Vl;$('labConcN').value=fmt(n);}
+    else if(!isFinite(V)){if(!positive('labResConc',n,'a quantidade')||!positive('labResConc',C,'a concentração'))return;Vl=n/C;V=unit==='mL'?Vl*1000:Vl;$('labConcV').value=fmt(V);}
+    else if(!positive('labResConc',n,'a quantidade')||!positive('labResConc',V,'o volume')||!positive('labResConc',C,'a concentração'))return;
+    show('labResConc','<b>C = '+fmt(C)+' mol/L</b><small>n = '+fmt(n)+' mol · V = '+fmt(V)+' '+unit+' ('+fmt(Vl)+' L)</small>');
+  }
+
+  function calcDil(){
+    var ids=['labDilC1','labDilV1','labDilC2','labDilV2'],names=['C₁','V₁','C₂','V₂'],unit=$('labDilUnit').value;
+    var v=ids.map(val),missing=v.map(function(x,i){return isFinite(x)?-1:i;}).filter(function(i){return i>=0;});
+    if(missing.length!==1)return fail('labResDil','Preencha exatamente três campos; deixe vazio só o que quer descobrir.');
+    for(var i=0;i<4;i++)if(i!==missing[0]&&!positive('labResDil',v[i],'o valor de '+names[i]))return;
+    var m=missing[0];
+    if(m===0)v[0]=v[2]*v[3]/v[1]; else if(m===1)v[1]=v[2]*v[3]/v[0];
+    else if(m===2)v[2]=v[0]*v[1]/v[3]; else v[3]=v[0]*v[1]/v[2];
+    $(ids[m]).value=fmt(v[m]);
+    show('labResDil','<b>'+names[m]+' = '+fmt(v[m])+(m%2?' '+unit:' mol/L')+'</b><small>'+fmt(v[0])+' × '+fmt(v[1])+' = '+fmt(v[2])+' × '+fmt(v[3])+'</small>');
+  }
+
+  function calcPH(){
+    var H=val('labH'),ph=val('labPH'),poh=val('labPOH'),filled=[H,ph,poh].filter(isFinite).length;
+    if(filled!==1)return fail('labResPH','Preencha só um dos três campos: [H⁺], pH ou pOH.');
+    if(isFinite(H)){if(!positive('labResPH',H,'a concentração [H⁺]'))return;ph=-Math.log10(H);}
+    else if(isFinite(poh))ph=14-poh;
+    poh=14-ph;H=Math.pow(10,-ph);
+    $('labH').value=fmt(H);$('labPH').value=fmt(ph);$('labPOH').value=fmt(poh);
+    var tipo=ph<7?'ácida':(ph>7?'alcalina (básica)':'neutra');
+    show('labResPH','<b>pH = '+fmt(ph)+' · pOH = '+fmt(poh)+'</b><small>[H⁺] = '+fmt(H)+' mol/L · solução '+tipo+' (a 25 °C)</small>');
+  }
+
+  function calcRend(){
+    var real=val('labRendReal'),teor=val('labRendTeor');
+    if(!isFinite(real)||real<0)return fail('labResRend','Confira a massa real obtida.');
+    if(!positive('labResRend',teor,'a massa teórica'))return;
+    var r=real/teor*100;
+    show('labResRend','<b>Rendimento = '+fmt(r)+'%</b><small>'+fmt(real)+' ÷ '+fmt(teor)+' × 100'+(r>100?'<br>Acima de 100%: confira pureza, secagem e as massas.':'')+'</small>');
+  }
+  function calcR3(){
+    var a=val('labR3A'),b=val('labR3B'),c=val('labR3C');
+    if(!positive('labResR3',a,'o valor de a'))return;
+    if(!isFinite(b)||!isFinite(c))return fail('labResR3','Preencha a, b e c.');
+    var x=b*c/a;
+    show('labResR3','<b>x = '+fmt(x)+'</b><small>x = '+fmt(b)+' × '+fmt(c)+' ÷ '+fmt(a)+'</small>');
+  }
+  var calculators={mols:calcMols,molar:calcMolar,concentracao:calcConc,diluicao:calcDil,ph:calcPH,rendimento:calcRend,regra3:calcR3};
+  document.querySelectorAll('[data-labcalc]').forEach(function(b){b.addEventListener('click',calculators[b.dataset.labcalc]);});
+  document.querySelectorAll('[data-labclear]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var panel=document.querySelector('[data-labpanel="'+b.dataset.labclear+'"]');
+      panel.querySelectorAll('input').forEach(function(inp){inp.value='';});
+      var res=panel.querySelector('.lab-result');res.innerHTML='';res.className='lab-result';
+      var first=panel.querySelector('input');if(first)first.focus();
+    });
+  });
+  lab.querySelectorAll('input').forEach(function(inp){
+    inp.addEventListener('keydown',function(ev){
+      if(ev.key!=='Enter')return;ev.preventDefault();
+      var panel=inp.closest('[data-labpanel]');if(panel)calculators[panel.dataset.labpanel]();
+    });
+  });
+  window.__labCalc={parseFormula:parseFormula,parseNum:parseNum,fmt:fmt,calculators:calculators};
 })();
 </script>
 </body>
