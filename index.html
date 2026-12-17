@@ -1205,20 +1205,47 @@ canvas3.addEventListener("pointerdown",function(ev){
       pushHist3();
       var ex=bonds3.filter(function(b){return(b[0]===sel3&&b[1]===idx)||(b[0]===idx&&b[1]===sel3);})[0];
       if(ex)ex[2]=order3;else bonds3.push([sel3,idx,order3]);
+      travarLigacoes3d(sel3); /* átomos distantes se aproximam p/ o padrão */
       sel3=idx;atualizar3d();
     }
     return;
   }
-  drag3={x:ev.clientX,y:ev.clientY,idx:(modo==="montar"&&tool3==="mover")?idx:-1,moved:false,pre:cloneState(atoms3,bonds3)};
+  var dragIdx=(modo==="montar"&&tool3==="mover")?idx:-1;
+  if(dragIdx>=0)travarLigacoes3d(-1);
+  drag3={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,idx:dragIdx,moved:false,
+    pre:cloneState(atoms3,bonds3),
+    orig:atoms3.map(function(a){return{x:a.x,y:a.y,z:a.z};})};
 });
 canvas3.addEventListener("pointermove",function(ev){
   if(!drag3)return;
   var dx=ev.clientX-drag3.x,dy=ev.clientY-drag3.y;
-  if(Math.abs(dx)+Math.abs(dy)>2)drag3.moved=true;
+  if(Math.abs(ev.clientX-drag3.sx)+Math.abs(ev.clientY-drag3.sy)>2)drag3.moved=true;
   if(drag3.idx>=0){
-    var a=atoms3[drag3.idx],k=5.4/Math.min(canvas3.clientWidth,canvas3.clientHeight)/zoom;
+    var k=5.4/Math.min(canvas3.clientWidth,canvas3.clientHeight)/zoom;
     var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-    a.x+=dx*k*cy;a.z-=dx*k*sy;a.y+=-dy*k*cp;a.z+=-dy*k*sp;
+    var Dx=ev.clientX-drag3.sx,Dy=ev.clientY-drag3.sy;
+    var wx=Dx*k*cy,wy=-Dy*k*cp,wz=-Dx*k*sy-Dy*k*sp;
+    /* volta às posições do início do arrasto e reaplica com a trava */
+    atoms3.forEach(function(a,i){a.x=drag3.orig[i].x;a.y=drag3.orig[i].y;a.z=drag3.orig[i].z;});
+    var viz=vizinhos(atoms3,bonds3,drag3.idx),a=atoms3[drag3.idx],o=drag3.orig[drag3.idx];
+    if(!viz.length){
+      a.x=o.x+wx;a.y=o.y+wy;a.z=o.z+wz;
+    }else if(viz.length===1){
+      /* preso ao vizinho: gira em volta mantendo o comprimento padrão */
+      var n=atoms3[viz[0].j],alvo=comprimento3d(a.el,n.el);
+      var vx=o.x+wx-n.x,vy=o.y+wy-n.y,vz=o.z+wz-n.z,vl=Math.hypot(vx,vy,vz);
+      if(vl<1e-9){vx=o.x-n.x;vy=o.y-n.y;vz=o.z-n.z;vl=Math.hypot(vx,vy,vz)||1;}
+      a.x=n.x+vx/vl*alvo;a.y=n.y+vy/vl*alvo;a.z=n.z+vz/vl*alvo;
+    }else{
+      /* 2+ ligações: o conjunto ligado inteiro se move junto, rígido */
+      var comp={},fila=[drag3.idx];comp[drag3.idx]=true;
+      while(fila.length){var cur=fila.pop();
+        vizinhos(atoms3,bonds3,cur).forEach(function(v){
+          if(!comp[v.j]){comp[v.j]=true;fila.push(v.j);}});}
+      atoms3.forEach(function(at,i){if(comp[i]){
+        at.x=drag3.orig[i].x+wx;at.y=drag3.orig[i].y+wy;at.z=drag3.orig[i].z+wz;}});
+    }
+    travarLigacoes3d(drag3.idx);
   }else{yaw+=dx*0.01;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*0.01));}
   drag3.x=ev.clientX;drag3.y=ev.clientY;desenhar3d();
 });
@@ -1226,7 +1253,7 @@ canvas3.addEventListener("pointerup",function(){
   if(drag3&&modo==="montar"&&!drag3.moved){
     /* toque sem arrastar seleciona o átomo (ou limpa a seleção no fundo) */
     sel3=drag3.idx>=0?drag3.idx:-2;atualizar3d();
-  }else if(drag3&&drag3.idx>=0&&drag3.moved){hist3.push(drag3.pre);atualizar3d();}
+  }else if(drag3&&drag3.idx>=0&&drag3.moved){travarLigacoes3d(-1);hist3.push(drag3.pre);atualizar3d();}
   drag3=null;
 });
 canvas3.addEventListener("wheel",function(ev){ev.preventDefault();zoom=Math.max(0.45,Math.min(2.6,zoom*(ev.deltaY<0?1.1:0.9)));desenhar3d();},{passive:false});
@@ -1287,6 +1314,31 @@ function direcaoLivre3d(atoms,bonds,pai,novaOrdem){
   return melhor;
 }
 function comprimento3d(el1,el2){return(el1==="H"||el2==="H")?1.05:1.38;}
+/* Comprimento de ligação SEMPRE padrão: projeta cada ligação para a
+   distância padrão (1,38; 1,05 com H), repetindo até convergir.
+   O usuário não consegue esticar nem encurtar ligação nenhuma. */
+function travarLigacoes3d(fixo){
+  if(atoms3.length<2||!bonds3.length)return;
+  for(var iter=0;iter<160;iter++){
+    var maxErro=0;
+    bonds3.forEach(function(b){
+      var p=atoms3[b[0]],q=atoms3[b[1]];
+      var dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz);
+      var alvo=comprimento3d(p.el,q.el),erro=d-alvo;
+      if(Math.abs(erro)>maxErro)maxErro=Math.abs(erro);
+      if(Math.abs(erro)<1e-9)return;
+      if(d<1e-9){dx=1;dy=0;dz=0;d=1;}
+      var ux=dx/d,uy=dy/d,uz=dz/d;
+      if(b[0]===fixo){q.x-=ux*erro;q.y-=uy*erro;q.z-=uz*erro;}
+      else if(b[1]===fixo){p.x+=ux*erro;p.y+=uy*erro;p.z+=uz*erro;}
+      else{
+        p.x+=ux*erro/2;p.y+=uy*erro/2;p.z+=uz*erro/2;
+        q.x-=ux*erro/2;q.y-=uy*erro/2;q.z-=uz*erro/2;
+      }
+    });
+    if(maxErro<1e-7)break;
+  }
+}
 /* relaxamento 3D: comprimentos uniformes, ângulos-alvo, sem sobreposição */
 function relaxar3d(iteracoes){
   if(atoms3.length<2)return;
@@ -1336,6 +1388,7 @@ function relaxar3d(iteracoes){
       p.z+=Math.max(-0.16,Math.min(0.16,forca[i].z));
     });
   }
+  travarLigacoes3d(-1);
   var cx=0,cy2=0,cz=0;
   atoms3.forEach(function(p){cx+=p.x;cy2+=p.y;cz+=p.z;});
   cx/=atoms3.length;cy2/=atoms3.length;cz/=atoms3.length;
@@ -1427,6 +1480,7 @@ paleta("molPalette3d",function(sym){
     atoms3.push(melhorP);
   }
   sel3=atoms3.length-1;
+  travarLigacoes3d(pai>=0?pai:-1);
   nomeAtual="";curioAtual="";atualizar3d();
 });
 grupo("[data-molstyle]","molstyle",function(v){estilo=v;desenhar3d();});
@@ -1440,7 +1494,7 @@ document.getElementById("molClear3d").addEventListener("click",function(){
   pushHist3();atoms3=[];bonds3=[];sel3=-1;atualizar3d();
 });
 document.getElementById("molUndo3d").addEventListener("click",function(){
-  var s=hist3.pop();if(!s)return;var o=JSON.parse(s);atoms3=o.a;bonds3=o.b;sel3=-1;atualizar3d();
+  var s=hist3.pop();if(!s)return;var o=JSON.parse(s);atoms3=o.a;bonds3=o.b;sel3=-1;travarLigacoes3d(-1);atualizar3d();
 });
 document.getElementById("molCompleteH").addEventListener("click",function(){
   pushHist3();
@@ -1454,6 +1508,7 @@ document.getElementById("molCompleteH").addEventListener("click",function(){
       bonds3.push([i,atoms3.length-1,1]);
     }
   });
+  travarLigacoes3d(-1);
   atualizar3d();
 });
 document.getElementById("molOrganizar3d").addEventListener("click",function(){
@@ -1466,7 +1521,8 @@ function setModo(m){
   document.getElementById("molPresets").hidden=m!=="ver";
   document.getElementById("molBuildTools").hidden=m!=="montar";
   if(m==="montar"&&!atoms3.length){loadPreset(1);}
-  if(m==="montar"&&atoms3.length&&sel3<0)sel3=0;
+  if(modo==="montar"&&atoms3.length&&sel3<0)sel3=0;
+  if(m==="montar")travarLigacoes3d(-1);
   atualizar3d();
 }
 grupo("[data-molmode]","molmode",setModo);
@@ -1477,6 +1533,11 @@ new MutationObserver(function(){
   if(document.body.dataset.tab==="moleculas"){setTimeout(function(){desenhar3d();},30);}
 }).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
 loadPreset(0);
+window.__mol3d={atoms:function(){return atoms3;},bonds:function(){return bonds3;},
+  comprimento:comprimento3d,travar:function(){travarLigacoes3d(-1);},
+  distancias:function(){return bonds3.map(function(b){
+    var p=atoms3[b[0]],q=atoms3[b[1]];
+    return Math.hypot(q.x-p.x,q.y-p.y,q.z-p.z);});}};
 })();
 </script>
 
