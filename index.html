@@ -850,7 +850,6 @@ body.elpage .mobilebar .mb-el{ display:flex; }
         <button type="button" data-lab="diluicao" aria-pressed="false">Diluição</button>
         <button type="button" data-lab="ph" aria-pressed="false">pH e pOH</button>
         <button type="button" data-lab="rendimento" aria-pressed="false">Rendimento</button>
-        <button type="button" data-lab="regra3" aria-pressed="false">Regra de três</button>
       </div>
 
       <section class="lab-card" data-labpanel="mols">
@@ -920,16 +919,6 @@ body.elpage .mobilebar .mb-el{ display:flex; }
         <div class="lab-result" id="labResRend" aria-live="polite"></div>
       </section>
 
-      <section class="lab-card" data-labpanel="regra3" hidden>
-        <h3>Regra de três simples</h3><p class="lab-formula">a → b &nbsp;·&nbsp; c → x &nbsp;·&nbsp; x = b × c ÷ a</p>
-        <div class="lab-fields">
-          <label class="lab-field">a<input id="labR3A" inputmode="decimal"></label>
-          <label class="lab-field">b<input id="labR3B" inputmode="decimal"></label>
-          <label class="lab-field wide">c<input id="labR3C" inputmode="decimal"></label>
-        </div>
-        <div class="lab-actions"><button class="lab-go" type="button" data-labcalc="regra3">Calcular</button><button class="lab-clear" type="button" data-labclear="regra3">Limpar</button></div>
-        <div class="lab-result" id="labResR3" aria-live="polite"></div>
-      </section>
     </div>
   </section>
 
@@ -3030,14 +3019,7 @@ syncView();
     var r=real/teor*100;
     show('labResRend','<b>Rendimento = '+fmt(r)+'%</b><small>'+fmt(real)+' ÷ '+fmt(teor)+' × 100'+(r>100?'<br>Acima de 100%: confira pureza, secagem e as massas.':'')+'</small>');
   }
-  function calcR3(){
-    var a=val('labR3A'),b=val('labR3B'),c=val('labR3C');
-    if(!positive('labResR3',a,'o valor de a'))return;
-    if(!isFinite(b)||!isFinite(c))return fail('labResR3','Preencha a, b e c.');
-    var x=b*c/a;
-    show('labResR3','<b>x = '+fmt(x)+'</b><small>x = '+fmt(b)+' × '+fmt(c)+' ÷ '+fmt(a)+'</small>');
-  }
-  var calculators={mols:calcMols,molar:calcMolar,concentracao:calcConc,diluicao:calcDil,ph:calcPH,rendimento:calcRend,regra3:calcR3};
+  var calculators={mols:calcMols,molar:calcMolar,concentracao:calcConc,diluicao:calcDil,ph:calcPH,rendimento:calcRend};
   document.querySelectorAll('[data-labcalc]').forEach(function(b){b.addEventListener('click',calculators[b.dataset.labcalc]);});
   document.querySelectorAll('[data-labclear]').forEach(function(b){
     b.addEventListener('click',function(){
