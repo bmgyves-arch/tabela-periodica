@@ -564,7 +564,47 @@ body.elpage .mobilebar .mb-home{ display:none; }
 body.elpage .mobilebar .mb-el{ display:flex; }
 .mobilebar a[aria-current="page"]{ background:var(--accent-soft); color:var(--accent); }
 </style>
-<style>/* Logos institucionais maiores */.inst img{height:104px}.inst-text strong{font-size:1.7rem}.inst-text small{font-size:.85rem}.inst-logos{gap:28px;padding:20px 22px}@media(max-width:560px){.inst img{height:70px}.inst-text strong{font-size:1.25rem}.inst-text small{font-size:.68rem}.inst-logos{gap:16px;padding:16px 12px}.inst{gap:9px}}</style></head>
+<style>/* Logos institucionais maiores */.inst img{height:104px}.inst-text strong{font-size:1.7rem}.inst-text small{font-size:.85rem}.inst-logos{gap:28px;padding:20px 22px}@media(max-width:560px){.inst img{height:70px}.inst-text strong{font-size:1.25rem}.inst-text small{font-size:.68rem}.inst-logos{gap:16px;padding:16px 12px}.inst{gap:9px}}</style>
+<style>
+/* ===== v7 — Tabela grande com arrastar e zoom (pan/pinça), como no vídeo ===== */
+.mlist{ display:none!important; }
+.ptable-wrap{ display:block; margin-top:18px; }
+.pz-viewport{ position:relative; height:640px; height:clamp(480px,74dvh,780px); border:1px solid var(--line); border-radius:20px; background:var(--surface); overflow:hidden; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; box-shadow:0 14px 34px rgba(20,32,28,.10); --pzs:1; }
+.pz-viewport:active{ cursor:grabbing; }
+.pz-stage{ position:absolute; left:30px; top:28px; width:1580px; height:810px; transform-origin:0 0; will-change:transform; }
+.pz-anim .pz-stage,.pz-anim .pz-ruler-in{ transition:transform .38s cubic-bezier(.22,.8,.3,1); }
+.ptable{ width:1580px; height:810px; grid-template-columns:repeat(18,84px); grid-template-rows:repeat(7,84px) 18px repeat(2,84px); gap:4px; }
+.ptable .el{ min-height:0; height:84px; padding:6px 6px 14px; border-radius:12px; }
+.ptable .el:hover{ transform:none; box-shadow:none; }
+.ptable .el .num{ align-self:flex-start; font-size:.74rem; }
+.ptable .el .sym{ font-size:1.95rem; margin-top:0; }
+.ptable .el .nm{ font-size:.68rem; white-space:normal; line-height:1.1; margin-top:2px; }
+.ptable .el .mass{ font-size:.6rem; margin-top:1px; }
+.ptable .el::after{ content:""; position:absolute; left:10px; right:10px; bottom:6px; height:4px; border-radius:2px; background:rgba(255,255,255,.88); }
+.ptable .el.cat-transicao::after{ background:rgba(35,26,0,.55); }
+.ptable .el.ph{ font-size:.92rem; font-weight:700; padding-bottom:14px; }
+.ptable .el.dim{ opacity:.14; filter:grayscale(.5); }
+.pz-corner{ position:absolute; left:0; top:0; width:30px; height:28px; background:var(--surface2); border-right:1px solid var(--line); border-bottom:1px solid var(--line); z-index:4; }
+.pz-ruler-top{ position:absolute; left:30px; right:0; top:0; height:28px; overflow:hidden; background:var(--surface2); border-bottom:1px solid var(--line); z-index:3; }
+.pz-ruler-left{ position:absolute; left:0; top:28px; bottom:0; width:30px; overflow:hidden; background:var(--surface2); border-right:1px solid var(--line); z-index:3; }
+.pz-ruler-in{ position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+.pz-ruler-in span{ position:absolute; display:flex; align-items:center; justify-content:center; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:calc(12.5px / var(--pzs)); }
+.pz-ruler-top .pz-ruler-in span{ width:84px; height:calc(28px / var(--pzs)); }
+.pz-ruler-left .pz-ruler-in span{ width:calc(30px / var(--pzs)); height:84px; }
+.pz-ruler-left .pz-ruler-in span.pz-f{ font-size:calc(11px / var(--pzs)); }
+.pz-controls{ position:absolute; right:12px; bottom:12px; z-index:5; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+.pz-controls button{ width:46px; height:46px; min-height:46px; border-radius:50%; border:1px solid var(--line); background:color-mix(in srgb,var(--surface) 92%, transparent); color:var(--ink); font-size:1.35rem; font-weight:700; line-height:1; cursor:pointer; box-shadow:0 6px 18px rgba(20,32,28,.16); backdrop-filter:blur(6px); }
+.pz-controls button.pz-fit{ width:auto; height:42px; min-height:42px; border-radius:999px; padding:0 16px; font-size:.88rem; font-family:inherit; }
+.pz-controls button:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.pz-hint{ position:absolute; left:42px; bottom:12px; z-index:5; margin:0; padding:7px 12px; border-radius:999px; background:color-mix(in srgb,var(--surface) 88%, transparent); border:1px solid var(--line); color:var(--muted); font-size:.8rem; font-weight:600; pointer-events:none; backdrop-filter:blur(6px); }
+@media(max-width:900px){
+  .ptable-wrap{ margin-top:14px; }
+  .pz-viewport{ height:560px; height:min(66dvh,640px); min-height:440px; border-radius:18px; }
+  .pz-hint{ font-size:.74rem; left:38px; max-width:calc(100% - 150px); }
+}
+@media(prefers-reduced-motion:reduce){ .pz-anim .pz-stage,.pz-anim .pz-ruler-in{ transition:none; } }
+</style>
+</head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
@@ -614,7 +654,18 @@ body.elpage .mobilebar .mb-el{ display:flex; }
       <button type="button" data-view="lista" aria-pressed="false">Em linha</button>
     </div>
   </div>
-  <div class="ptable-wrap"><div class="ptable" id="ptable" aria-label="Tabela periódica"></div></div>
+  <div class="ptable-wrap"><div class="pz-viewport" id="pzViewport" aria-label="Tabela periódica grande: arraste para navegar, use pinça ou os botões para dar zoom e toque em um elemento para abrir">
+  <div class="pz-corner" aria-hidden="true"></div>
+  <div class="pz-ruler-top" aria-hidden="true"><div class="pz-ruler-in" id="pzGroups"></div></div>
+  <div class="pz-ruler-left" aria-hidden="true"><div class="pz-ruler-in" id="pzPeriods"></div></div>
+  <div class="pz-stage" id="pzStage"><div class="ptable" id="ptable" aria-label="Tabela periódica"></div></div>
+  <p class="pz-hint">Arraste para navegar · pinça p/ zoom</p>
+  <div class="pz-controls">
+    <button type="button" id="pzIn" aria-label="Aproximar a tabela">+</button>
+    <button type="button" id="pzOut" aria-label="Afastar a tabela">−</button>
+    <button type="button" id="pzFit" class="pz-fit" aria-label="Ajustar a tabela inteira à tela">⛶ Ajustar</button>
+  </div>
+</div></div>
   <div class="mlist" id="mlist" aria-label="Lista de elementos"></div>
   <div class="viewbox" id="viewClasse" aria-label="Elementos separados por classe"></div>
   <div class="viewbox" id="viewGrade" aria-label="Elementos em grade, em ordem de número atômico"></div>
@@ -2273,6 +2324,177 @@ syncView();
     function done(){ copyBtn.textContent='Copiado! ✓'; setTimeout(function(){ copyBtn.textContent='Copiar resultado'; },1600); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); } else done();
   });
+})();
+</script>
+
+<script>
+/* ===== v7 — Tabela pan/zoom: arrastar, pinça, botões e ajustar à tela ===== */
+(function(){
+  var vp=document.getElementById('pzViewport'), stage=document.getElementById('pzStage');
+  if(!vp||!stage) return;
+  var TW=1580, TH=810, OX=30, OY=28, PITCH=88;
+  var s=1, tx=0, ty=0, mode='free', inited=false;
+
+  /* Lantânio/Actínio descem para as fileiras separadas; os marcadores
+     57–71 e 89–103 ficam nas posições do corpo principal, como no vídeo. */
+  var la=document.querySelector('#ptable [data-slug="lantanio"]');
+  var ac=document.querySelector('#ptable [data-slug="actinio"]');
+  if(la){ la.style.gridColumn=3; la.style.gridRow=9; }
+  if(ac){ ac.style.gridColumn=3; ac.style.gridRow=10; }
+
+  /* Réguas: grupos 1–18 no topo, períodos 1–7 e fileiras f marcadas 6 e 7 com asterisco */
+  var gIn=document.getElementById('pzGroups'), pIn=document.getElementById('pzPeriods');
+  for(var g=1;g<=18;g++){ var gs=document.createElement('span'); gs.textContent=g; gs.style.left=((g-1)*PITCH)+'px'; gs.style.top='0'; gIn.appendChild(gs); }
+  var rowTops=[0,88,176,264,352,440,528,638,726], rowLabels=['1','2','3','4','5','6','7','6*','7**'];
+  rowLabels.forEach(function(lab,i){ var ps=document.createElement('span'); ps.textContent=lab; if(i>6) ps.className='pz-f'; ps.style.left='0'; ps.style.top=rowTops[i]+'px'; pIn.appendChild(ps); });
+
+  function vw(){ return Math.max(0, vp.clientWidth-OX); }
+  function vh(){ return Math.max(0, vp.clientHeight-OY); }
+  function fitScale(){ return Math.min(vw()/TW, vh()/TH); }
+  function minScale(){ return fitScale()*0.85; }
+  function maxScale(){ return 1.7; }
+  function clamp(){
+    s=Math.min(maxScale(), Math.max(minScale(), s));
+    var w=vw(), h=vh();
+    tx = TW*s<=w ? (w-TW*s)/2 : Math.min(24, Math.max(w-TW*s-24, tx));
+    ty = TH*s<=h ? (h-TH*s)/2 : Math.min(24, Math.max(h-TH*s-24, ty));
+  }
+  function apply(){
+    clamp();
+    stage.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+    gIn.style.transform='translate('+tx+'px,0) scale('+s+')';
+    pIn.style.transform='translate(0,'+ty+'px) scale('+s+')';
+    vp.style.setProperty('--pzs', s);
+  }
+  function animate(){ vp.classList.add('pz-anim'); setTimeout(function(){ vp.classList.remove('pz-anim'); },420); }
+  function fit(anim){
+    if(!vw()) return;
+    mode='fit'; s=fitScale(); tx=(vw()-TW*s)/2; ty=(vh()-TH*s)/2;
+    if(anim) animate();
+    apply();
+  }
+  function initial(){
+    if(!vw()||!vh()) return;
+    inited=true;
+    if(window.innerWidth<=900){
+      /* celular: abre ampliada, ~5 colunas por vez, como no vídeo */
+      mode='free'; s=vw()/(5.0*PITCH); tx=10; ty=10; apply();
+    } else { fit(false); }
+  }
+  function zoomAt(cx,cy,newS,anim){
+    var r=vp.getBoundingClientRect();
+    var px=cx-r.left-OX, py=cy-r.top-OY;
+    var nx=(px-tx)/s, ny=(py-ty)/s;
+    mode='free'; s=Math.min(maxScale(),Math.max(minScale(),newS));
+    tx=px-nx*s; ty=py-ny*s;
+    if(anim) animate();
+    apply();
+  }
+  function rowTop(row){ return row<=7 ? (row-1)*PITCH : (row===9?638:726); }
+  function centerOnCell(cell,scroll){
+    if(!cell||!vw()) return;
+    var col=parseInt(cell.style.gridColumn,10)||1, row=parseInt(cell.style.gridRow,10)||1;
+    var cx=(col-1)*PITCH+42, cy=rowTop(row)+42;
+    var target=Math.max(s, window.innerWidth<=900 ? vw()/(5.0*PITCH) : fitScale()*1.7);
+    mode='free'; s=Math.min(maxScale(),target);
+    tx=vw()/2-cx*s; ty=vh()/2-cy*s;
+    animate(); apply();
+    if(scroll) vp.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  /* Gestos: arrastar (1 dedo/mouse) e pinça (2 dedos) */
+  var pointers=new Map(), down=null, pinch=null, suppressClick=false;
+  function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+  vp.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.pz-controls')) return;
+    vp.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){ down={x:e.clientX,y:e.clientY,tx:tx,ty:ty,moved:false}; }
+    if(pointers.size===2){
+      var pts=Array.from(pointers.values());
+      pinch={d0:dist(pts[0],pts[1]),s0:s,tx0:tx,ty0:ty,mx:(pts[0].x+pts[1].x)/2,my:(pts[0].y+pts[1].y)/2};
+      if(down) down.moved=true;
+    }
+  });
+  vp.addEventListener('pointermove',function(e){
+    if(!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2&&pinch){
+      var pts=Array.from(pointers.values());
+      var d=dist(pts[0],pts[1]), mx=(pts[0].x+pts[1].x)/2, my=(pts[0].y+pts[1].y)/2;
+      var r=vp.getBoundingClientRect();
+      var nx=(pinch.mx-r.left-OX-pinch.tx0)/pinch.s0, ny=(pinch.my-r.top-OY-pinch.ty0)/pinch.s0;
+      mode='free'; s=Math.min(maxScale(),Math.max(minScale(),pinch.s0*d/Math.max(1,pinch.d0)));
+      tx=(mx-r.left-OX)-nx*s; ty=(my-r.top-OY)-ny*s;
+      apply();
+    } else if(pointers.size===1&&down){
+      var dx=e.clientX-down.x, dy=e.clientY-down.y;
+      if(Math.hypot(dx,dy)>7) down.moved=true;
+      if(down.moved){ mode='free'; tx=down.tx+dx; ty=down.ty+dy; apply(); }
+    }
+  });
+  function endPointer(e){
+    var wasMoved=(down&&down.moved)||!!pinch;
+    pointers.delete(e.pointerId);
+    if(pointers.size<2) pinch=null;
+    if(pointers.size===1){
+      var p=Array.from(pointers.values())[0];
+      down={x:p.x,y:p.y,tx:tx,ty:ty,moved:true};
+    }
+    if(pointers.size===0){
+      if(wasMoved){ suppressClick=true; setTimeout(function(){ suppressClick=false; },400); }
+      down=null;
+    }
+  }
+  vp.addEventListener('pointerup',endPointer);
+  vp.addEventListener('pointercancel',endPointer);
+  vp.addEventListener('click',function(e){
+    if(suppressClick){ e.preventDefault(); e.stopPropagation(); suppressClick=false; }
+  },true);
+  vp.addEventListener('dragstart',function(e){ e.preventDefault(); });
+  vp.addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoomAt(e.clientX,e.clientY,s*Math.exp(-e.deltaY*0.0016),false); }
+  },{passive:false});
+  vp.addEventListener('dblclick',function(e){
+    if(e.target.closest('.el')||e.target.closest('.pz-controls')) return;
+    if(mode==='fit') zoomAt(e.clientX,e.clientY,Math.max(s*2.2,vw()/(5.0*PITCH)),true);
+    else fit(true);
+  });
+
+  document.getElementById('pzIn').addEventListener('click',function(){
+    var r=vp.getBoundingClientRect(); zoomAt(r.left+OX+vw()/2,r.top+OY+vh()/2,s*1.4,true);
+  });
+  document.getElementById('pzOut').addEventListener('click',function(){
+    var r=vp.getBoundingClientRect(); zoomAt(r.left+OX+vw()/2,r.top+OY+vh()/2,s/1.4,true);
+  });
+  document.getElementById('pzFit').addEventListener('click',function(){ fit(true); });
+
+  /* Busca com um único resultado: centraliza nele na tabela */
+  var qEl=document.getElementById('q'), searchTimer=null;
+  if(qEl) qEl.addEventListener('input',function(){
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(function(){
+      if(document.body.dataset.view!=='tabela'||document.body.classList.contains('elpage')) return;
+      if(!qEl.value.trim()||typeof E==='undefined'||typeof matches!=='function') return;
+      var found=E.filter(matches);
+      if(found.length===1) centerOnCell(document.querySelector('#ptable [data-slug="'+found[0][3]+'"]'),true);
+    },450);
+  });
+
+  if(window.ResizeObserver){
+    new ResizeObserver(function(){
+      if(!vw()||!vh()) return;
+      if(!inited) initial();
+      else if(mode==='fit') fit(false);
+      else apply();
+    }).observe(vp);
+  }
+  window.addEventListener('hashchange',function(){ setTimeout(function(){ if(!inited) initial(); else apply(); },60); });
+  initial();
+
+  window.__pz={ state:function(){ return {s:s,tx:tx,ty:ty,mode:mode,fit:fitScale(),vw:vw(),vh:vh()}; },
+                fit:function(){ fit(false); }, initial:initial,
+                centerSlug:function(slug){ centerOnCell(document.querySelector('#ptable [data-slug="'+slug+'"]'),false); } };
 })();
 </script>
 </body>
