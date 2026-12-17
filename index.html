@@ -546,6 +546,11 @@ a.person:hover, a.person:focus-visible{ transform:translateY(-3px); border-color
 .about-logos{ margin-top:26px; padding:20px 16px; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
 .footer-logos{ margin:0 auto 22px; padding:18px 16px 20px; background:var(--surface); border:1px solid var(--line); border-radius:18px; max-width:640px; }
 .footer-logos .realizacao{ display:block; text-align:center; font-size:.75rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+/* Textos justificados (bordas retas) */
+.hero p.lead, .about-block p, .person p, footer p, .how div span, .detail p, .detail li, .card p, article p{
+  text-align:justify; text-justify:inter-word; hyphens:auto; -webkit-hyphens:auto;
+}
+.hero p.lead{ margin-left:auto; margin-right:auto; }
 @media (max-width:560px){ .inst img{ height:58px; } .inst-text strong{ font-size:1.1rem; } .inst-logos{ gap:14px; } }
 .about-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
 .about-links a{ display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:11px 20px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-weight:800; text-decoration:none; }
