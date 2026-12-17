@@ -574,15 +574,13 @@ body.elpage .mobilebar .mb-el{ display:flex; }
 .pz-stage{ position:absolute; left:30px; top:28px; width:1580px; height:810px; transform-origin:0 0; will-change:transform; }
 .pz-anim .pz-stage,.pz-anim .pz-ruler-in{ transition:transform .38s cubic-bezier(.22,.8,.3,1); }
 .ptable{ width:1580px; height:810px; grid-template-columns:repeat(18,84px); grid-template-rows:repeat(7,84px) 18px repeat(2,84px); gap:4px; }
-.ptable .el{ min-height:0; height:84px; padding:6px 6px 14px; border-radius:12px; }
+.ptable .el{ min-height:0; height:84px; padding:6px; border-radius:12px; }
 .ptable .el:hover{ transform:none; box-shadow:none; }
 .ptable .el .num{ align-self:flex-start; font-size:.74rem; }
 .ptable .el .sym{ font-size:1.95rem; margin-top:0; }
 .ptable .el .nm{ font-size:.68rem; white-space:normal; line-height:1.1; margin-top:2px; }
 .ptable .el .mass{ font-size:.6rem; margin-top:1px; }
-.ptable .el::after{ content:""; position:absolute; left:10px; right:10px; bottom:6px; height:4px; border-radius:2px; background:rgba(255,255,255,.88); }
-.ptable .el.cat-transicao::after{ background:rgba(35,26,0,.55); }
-.ptable .el.ph{ font-size:.92rem; font-weight:700; padding-bottom:14px; }
+.ptable .el.ph{ font-size:.92rem; font-weight:700; }
 .ptable .el.dim{ opacity:.14; filter:grayscale(.5); }
 .pz-corner{ position:absolute; left:0; top:0; width:30px; height:28px; background:var(--surface2); border-right:1px solid var(--line); border-bottom:1px solid var(--line); z-index:4; }
 .pz-ruler-top{ position:absolute; left:30px; right:0; top:0; height:28px; overflow:hidden; background:var(--surface2); border-bottom:1px solid var(--line); z-index:3; }
@@ -605,7 +603,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
 @media(prefers-reduced-motion:reduce){ .pz-anim .pz-stage,.pz-anim .pz-ruler-in{ transition:none; } }
 </style>
 </head>
-<body>
+<body data-view="grade">
 <header class="topbar">
   <div class="topbar-in">
     <a class="logo" href="#tabela" aria-label="Tabela Periódica Interativa — aba da tabela">
@@ -646,11 +644,11 @@ body.elpage .mobilebar .mb-el{ display:flex; }
     <p class="count" id="count" aria-live="polite"></p>
   </div>
 
-  <div class="elhead" id="elementos"><h2 id="elheadTitle">Os 118 elementos</h2><p>Toque em um elemento para abrir a página dele — com o átomo animado, as propriedades, a história e as curiosidades.</p>
+  <div class="elhead" id="elementos"><h2 id="elheadTitle">Todos os elementos, em grade</h2><p>Toque em um elemento para abrir a página dele — com o átomo animado, as propriedades, a história e as curiosidades.</p>
     <div class="viewswitch" role="group" aria-label="Como mostrar os elementos">
-      <button type="button" data-view="tabela" aria-pressed="true">Tabela</button>
+      <button type="button" data-view="tabela" aria-pressed="false">Tabela</button>
       <button type="button" data-view="classe" aria-pressed="false">Por classe</button>
-      <button type="button" data-view="grade" aria-pressed="false">Grade</button>
+      <button type="button" data-view="grade" aria-pressed="true">Grade</button>
       <button type="button" data-view="lista" aria-pressed="false">Em linha</button>
     </div>
   </div>
@@ -2124,7 +2122,7 @@ syncView();
     applyFilters();
   }
   switchBtns.forEach(function(b){ b.addEventListener('click',function(){ setView(b.dataset.view); }); });
-  setView('tabela');
+  setView('grade'); /* padrão ao abrir: Grade (pedido do Brenno) */
 })();
 
 /* ===== Calculadora científica (parser próprio, sem eval) ===== */
