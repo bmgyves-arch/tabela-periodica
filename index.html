@@ -584,6 +584,7 @@ body.elpage .mobilebar .mb-el{ display:flex; }
     </a>
     <nav class="topnav" aria-label="Navegação principal">
       <a href="#tabela" data-nav="tabela">Tabela</a>
+      <a href="#moleculas" data-nav="moleculas">Moléculas</a>
       <a href="#calculadora" data-nav="calculadora">Calculadora</a>
       <a href="#indice" data-nav="indice">QR codes</a>
       <a href="#sobre" data-nav="sobre">Sobre</a>
@@ -726,6 +727,582 @@ body.elpage .mobilebar .mb-el{ display:flex; }
       </div>
     </div>
   </section>
+
+<!-- ===== Aba Moléculas: modelador 3D + desenhador de estrutura no papel ===== -->
+<style>
+.mol [hidden]{display:none!important}
+.mol{max-width:980px;margin:0 auto;padding-top:26px}
+.mol h2{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:900}
+.mol .mol-lead{color:var(--muted);max-width:64ch;margin:10px 0 18px}
+.mol-subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.mol-subtabs button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.mol-subtabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mol-stage{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.mol-canvas-wrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 120% at 50% 30%,var(--surface2),var(--surface));border:1px solid var(--line)}
+.mol-canvas-wrap canvas{display:block;width:100%;height:min(52vh,440px);touch-action:none;cursor:grab}
+.mol-paper{background:#fffdf4!important}
+.mol-paper canvas{height:min(58vh,460px);cursor:crosshair}
+.mol-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}
+.mol-row .mol-label{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.mol-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:600;cursor:pointer;min-height:40px;font-size:.92rem}
+.mol-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mol-atom{width:46px;height:46px;border-radius:50%;border:2px solid rgba(0,0,0,.18);font-weight:800;cursor:pointer;font-size:.95rem;padding:0}
+.mol-atom[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.mol-info{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.mol-stat{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:.95rem}
+.mol-stat b{font-family:"Archivo",sans-serif}
+.mol-tips{margin:12px 0;padding:0;list-style:none;display:grid;gap:8px}
+.mol-tips li{border-radius:12px;padding:10px 14px;font-size:.96rem;border:1px solid var(--line);background:var(--surface2)}
+.mol-tips li.mol-ok{border-color:#2f9e6e;background:color-mix(in srgb,#2f9e6e 12%,var(--surface))}
+.mol-tips li.mol-warn{border-color:#d97706;background:color-mix(in srgb,#d97706 12%,var(--surface))}
+.mol-tips li.mol-err{border-color:#dc2626;background:color-mix(in srgb,#dc2626 12%,var(--surface))}
+.mol-help{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.mol-name{font-family:"Archivo",sans-serif;font-weight:800;font-size:1.25rem;margin:4px 0 0}
+@media(max-width:640px){.mol-canvas-wrap canvas{height:46vh}.mobilebar a,.mobilebar button{font-size:.58rem;letter-spacing:-.02em}.mobilebar svg{width:20px;height:20px}.mol-atom{width:44px;height:44px}}
+</style>
+<section class="mol tabpanel" id="moleculas" data-panel="moleculas" aria-label="Modelador de moléculas" hidden>
+  <p class="eyebrow">Laboratório virtual</p>
+  <h2>Moléculas: monte, desenhe e gire em 3D</h2>
+  <p class="mol-lead">Veja moléculas prontas tridimensionalmente, monte as suas átomo por átomo ou desenhe a estrutura plana como no caderno — o site confere as regras químicas e te dá dicas enquanto você desenha.</p>
+  <div class="mol-subtabs" role="group" aria-label="Modo do modelador">
+    <button type="button" data-molmode="ver" aria-pressed="true">Ver em 3D</button>
+    <button type="button" data-molmode="montar" aria-pressed="false">Montar em 3D</button>
+    <button type="button" data-molmode="papel" aria-pressed="false">Desenhar no papel</button>
+  </div>
+
+  <div class="mol-stage" id="molStage3d">
+    <div class="mol-row" id="molPresets" aria-label="Moléculas prontas"></div>
+    <div class="mol-canvas-wrap"><canvas id="molCanvas3d" aria-label="Molécula em 3D. Arraste para girar, use pinça ou rolagem para zoom."></canvas></div>
+    <div class="mol-row" aria-label="Estilo de exibição">
+      <span class="mol-label">Estilo</span>
+      <button type="button" class="mol-chip" data-molstyle="bolas" aria-pressed="true">Bolas e varetas</button>
+      <button type="button" class="mol-chip" data-molstyle="esferas" aria-pressed="false">Esferas cheias</button>
+      <button type="button" class="mol-chip" data-molstyle="varetas" aria-pressed="false">Varetas</button>
+      <button type="button" class="mol-chip" id="molSpin" aria-pressed="false">Girar sozinho</button>
+      <button type="button" class="mol-chip" id="molCenter">Centralizar</button>
+    </div>
+    <div id="molBuildTools" hidden>
+      <div class="mol-row" id="molPalette3d" aria-label="Paleta de átomos"></div>
+      <div class="mol-row" aria-label="Ferramentas de montagem">
+        <span class="mol-label">Ferramenta</span>
+        <button type="button" class="mol-chip" data-moltool3d="mover" aria-pressed="true">Mover / girar</button>
+        <button type="button" class="mol-chip" data-moltool3d="ligar" aria-pressed="false">Ligar átomos</button>
+        <button type="button" class="mol-chip" data-moltool3d="apagar" aria-pressed="false">Apagar</button>
+        <span class="mol-label">Ligação</span>
+        <button type="button" class="mol-chip" data-molorder3d="1" aria-pressed="true">Simples</button>
+        <button type="button" class="mol-chip" data-molorder3d="2" aria-pressed="false">Dupla</button>
+        <button type="button" class="mol-chip" data-molorder3d="3" aria-pressed="false">Tripla</button>
+      </div>
+      <div class="mol-row">
+        <button type="button" class="mol-chip" id="molCompleteH">Completar com H</button>
+        <button type="button" class="mol-chip" id="molUndo3d">Desfazer</button>
+        <button type="button" class="mol-chip" id="molClear3d">Limpar</button>
+      </div>
+      <p class="mol-help">Toque num átomo da paleta para adicioná-lo. Com “Ligar átomos”, toque em dois átomos para criar a ligação. Arraste um átomo para mover; arraste o fundo para girar a molécula.</p>
+    </div>
+    <p class="mol-name" id="molName3d"></p>
+    <div class="mol-info" id="molInfo3d"></div>
+    <ul class="mol-tips" id="molTips3d" aria-live="polite"></ul>
+  </div>
+
+  <div class="mol-stage" id="molStagePaper" hidden>
+    <div class="mol-row" id="molExamples" aria-label="Exemplos para desenhar"></div>
+    <div class="mol-canvas-wrap mol-paper"><canvas id="molCanvas2d" aria-label="Folha quadriculada para desenhar a estrutura da molécula. Toque para colocar o átomo escolhido."></canvas></div>
+    <div class="mol-row" id="molPalette2d" aria-label="Paleta de átomos do desenho"></div>
+    <div class="mol-row" aria-label="Ferramentas do desenho">
+      <span class="mol-label">Ferramenta</span>
+      <button type="button" class="mol-chip" data-moltool2d="atomo" aria-pressed="true">Colocar átomo</button>
+      <button type="button" class="mol-chip" data-moltool2d="ligar" aria-pressed="false">Ligar</button>
+      <button type="button" class="mol-chip" data-moltool2d="mover" aria-pressed="false">Mover</button>
+      <button type="button" class="mol-chip" data-moltool2d="borracha" aria-pressed="false">Borracha</button>
+      <span class="mol-label">Ligação</span>
+      <button type="button" class="mol-chip" data-molorder2d="1" aria-pressed="true">Simples</button>
+      <button type="button" class="mol-chip" data-molorder2d="2" aria-pressed="false">Dupla</button>
+      <button type="button" class="mol-chip" data-molorder2d="3" aria-pressed="false">Tripla</button>
+    </div>
+    <div class="mol-row">
+      <button type="button" class="mol-chip" id="molUndo2d">Desfazer</button>
+      <button type="button" class="mol-chip" id="molClear2d">Limpar a folha</button>
+      <button type="button" class="mol-chip" id="molTo3d">Ver meu desenho em 3D</button>
+    </div>
+    <p class="mol-help">Como no caderno: escolha o átomo e toque na folha para colocá-lo; com “Ligar”, toque em dois átomos. Os hidrogênios que faltam para completar a valência aparecem escritos junto do átomo (ex.: CH₃) e já entram na fórmula.</p>
+    <p class="mol-name" id="molName2d"></p>
+    <div class="mol-info" id="molInfo2d"></div>
+    <ul class="mol-tips" id="molTips2d" aria-live="polite"></ul>
+  </div>
+</section>
+<script>
+(function(){
+"use strict";
+var EL={
+ H:{n:"hidrogênio",cor:"#f8fafc",txt:"#334155",massa:1.008,val:[1],r:0.34},
+ C:{n:"carbono",cor:"#374151",txt:"#ffffff",massa:12.011,val:[4],r:0.46},
+ N:{n:"nitrogênio",cor:"#2563eb",txt:"#ffffff",massa:14.007,val:[3,5],r:0.44},
+ O:{n:"oxigênio",cor:"#dc2626",txt:"#ffffff",massa:15.999,val:[2],r:0.44},
+ S:{n:"enxofre",cor:"#eab308",txt:"#422006",massa:32.06,val:[2,4,6],r:0.58},
+ P:{n:"fósforo",cor:"#f97316",txt:"#ffffff",massa:30.974,val:[3,5],r:0.58},
+ F:{n:"flúor",cor:"#65a30d",txt:"#ffffff",massa:18.998,val:[1],r:0.42},
+ Cl:{n:"cloro",cor:"#16a34a",txt:"#ffffff",massa:35.45,val:[1],r:0.58},
+ Br:{n:"bromo",cor:"#991b1b",txt:"#ffffff",massa:79.904,val:[1],r:0.66},
+ Na:{n:"sódio",cor:"#7c3aed",txt:"#ffffff",massa:22.99,val:[1],r:0.62}
+};
+var PALETA=["C","H","N","O","S","P","Cl","F","Br","Na"];
+function A(el,x,y,z){return{el:el,x:x,y:y,z:z||0};}
+function preset(nome,atoms,bonds,curiosidade){return{nome:nome,atoms:atoms,bonds:bonds,curiosidade:curiosidade};}
+var tet=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+var PRESETS=[
+ preset("Água",[A("O",0,0.25,0),A("H",-0.78,-0.35,0),A("H",0.78,-0.35,0)],[[0,1,1],[0,2,1]],
+   "A molécula da água é angular: o ângulo entre os hidrogênios é de 104,5°. É essa “dobrinha” que faz a água dissolver tanta coisa."),
+ preset("Metano",[A("C",0,0,0)].concat(tet.map(function(p){return A("H",p[0]*0.72,p[1]*0.72,p[2]*0.72);})),
+   [[0,1,1],[0,2,1],[0,3,1],[0,4,1]],
+   "No metano os 4 hidrogênios ficam nos cantos de um tetraedro, com ângulos de 109,5° — a geometria favorita do carbono com 4 ligações simples."),
+ preset("Dióxido de carbono",[A("O",-1.25,0,0),A("C",0,0,0),A("O",1.25,0,0)],[[0,1,2],[1,2,2]],
+   "O CO₂ é uma molécula linear, com duas ligações duplas. É o gás que você solta na respiração e que as plantas usam na fotossíntese."),
+ preset("Amônia",[A("N",0,0.45,0),A("H",-0.85,-0.35,0.3),A("H",0.85,-0.35,0.3),A("H",0,-0.35,-0.9)],
+   [[0,1,1],[0,2,1],[0,3,1]],
+   "A amônia tem forma de pirâmide: o par de elétrons livre do nitrogênio empurra os hidrogênios para baixo (ângulo de 107°)."),
+ preset("Etanol",[A("C",-1.5,0.35,0),A("C",-0.15,-0.3,0),A("O",1.15,0.35,0),A("H",1.75,-0.35,0),
+   A("H",-1.85,1.25,0.3),A("H",-1.85,-0.35,0.75),A("H",-1.85,-0.1,-0.85),
+   A("H",-0.15,-1.25,0.45),A("H",-0.15,-0.55,-0.95)],[[0,1,1],[1,2,1],[2,3,1],[0,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1]],
+   "O etanol é o álcool das bebidas e do combustível. O grupo –OH no final é o que o deixa bem solúvel em água."),
+ preset("Benzeno",(function(){var a=[],b=[],i,ang;for(i=0;i<6;i++){ang=i*Math.PI/3;a.push(A("C",Math.cos(ang)*1.35,Math.sin(ang)*1.35,0));}
+   for(i=0;i<6;i++){ang=i*Math.PI/3;a.push(A("H",Math.cos(ang)*2.15,Math.sin(ang)*2.15,0));b.push([i,6+i,1]);b.push([i,(i+1)%6,i%2?1:2]);}return a;})(),
+   (function(){var b=[],i;for(i=0;i<6;i++){b.push([i,6+i,1]);b.push([i,(i+1)%6,i%2?1:2]);}return b;})(),
+   "No benzeno as ligações duplas ficam “circulando” pelo anel — por isso ele é desenhado com um círculo dentro do hexágono. É a base de muitos plásticos e medicamentos."),
+ preset("Cafeína",(function(){
+   var a=[A("N",-1.2,0.7),A("C",-0.2,1.3),A("N",0.9,0.9),A("C",1.0,-0.5),A("C",-0.1,-1.0),A("C",-1.3,-0.4),
+          A("N",0.2,-2.0),A("C",1.3,-1.9),A("N",1.9,-0.8),A("O",-0.3,2.55),A("O",-2.45,-0.9),
+          A("C",-2.25,1.55),A("C",1.95,1.75),A("C",-0.25,-3.15),A("H",1.75,-2.85)];
+   [[-2.9,1.1],[-2.35,2.55],[-1.75,1.35],[2.7,1.25],[2.0,2.75],[1.35,1.6],[-1.05,-3.55],[0.45,-3.7],[-0.35,-2.9]]
+     .forEach(function(p){a.push(A("H",p[0],p[1],0.35));});
+   return a;})(),
+   [[0,1,1],[1,2,1],[2,3,1],[3,4,2],[4,5,1],[5,0,1],[4,6,1],[6,7,1],[7,8,2],[8,3,1],[1,9,2],[5,10,2],
+    [0,11,1],[2,12,1],[6,13,1],[7,14,1],[11,15,1],[11,16,1],[11,17,1],[12,18,1],[12,19,1],[12,20,1],
+    [13,21,1],[13,22,1],[13,23,1]],
+   "A cafeína do café tem dois anéis grudados e três grupos metila (–CH₃). É ela que espanta o sono bloqueando o sinal de cansaço no cérebro.")
+];
+/* ---------- análise química compartilhada ---------- */
+function bondSums(atoms,bonds){var s=atoms.map(function(){return 0;});bonds.forEach(function(b){s[b[0]]+=b[2];s[b[1]]+=b[2];});return s;}
+function implicitH(atoms,bonds){
+  var s=bondSums(atoms,bonds);
+  return atoms.map(function(a,i){
+    if(["C","N","O","S","P"].indexOf(a.el)<0) return 0;
+    var alvo=EL[a.el].val[0];
+    return Math.max(0,alvo-s[i]);
+  });
+}
+function formula(atoms,bonds,comImplicitos){
+  var cont={},imp=comImplicitos?implicitH(atoms,bonds):atoms.map(function(){return 0;});
+  atoms.forEach(function(a,i){cont[a.el]=(cont[a.el]||0)+1;if(imp[i])cont.H=(cont.H||0)+imp[i];});
+  var prioridade=["C","H","Na","P","N","S","Cl","Br","F","O"];
+  var ordem=prioridade.filter(function(e){return cont[e];});
+  Object.keys(cont).sort().forEach(function(e){if(ordem.indexOf(e)<0)ordem.push(e);});
+  if(cont.C){ordem.splice(ordem.indexOf("C"),1);ordem.unshift("C");
+    if(cont.H){ordem.splice(ordem.indexOf("H"),1);ordem.splice(1,0,"H");}}
+  else if(cont.H&&((cont.N||cont.P)&&!cont.O||cont.Na)){
+    ordem.splice(ordem.indexOf("H"),1);ordem.push("H");}
+  var sub="₀₁₂₃₄₅₆₇₈₉";
+  var txt=ordem.map(function(e){return e+(cont[e]>1?String(cont[e]).split("").map(function(d){return sub[+d];}).join(""):"");}).join("");
+  var massa=0;Object.keys(cont).forEach(function(e){massa+=EL[e].massa*cont[e];});
+  return{txt:txt||"—",cont:cont,massa:massa,imp:imp};
+}
+var CONHECIDAS={
+ "H2O":["Água","Você desenhou a água! Ela é angular (104,5°), e é essa dobrinha que a torna tão boa para dissolver outras substâncias."],
+ "CH4":["Metano","Você desenhou o metano, o gás natural. Os 4 hidrogênios ficam nos cantos de um tetraedro (109,5°)."],
+ "CO2":["Dióxido de carbono","Você desenhou o CO₂: molécula linear, com duas ligações duplas, o gás da respiração e da fotossíntese."],
+ "NH3":["Amônia","Você desenhou a amônia, em forma de pirâmide por causa do par de elétrons livre do nitrogênio."],
+ "C2H6O":["Etanol (ou éter dimetílico)","C₂H₆O pode ser o etanol, o álcool comum — o grupo –OH é a marca registrada dele."],
+ "C6H6":["Benzeno","Você desenhou o benzeno! As ligações duplas circulam pelo anel, por isso ele também é desenhado com um círculo no hexágono."],
+ "CH4O":["Metanol","Você desenhou o metanol, o álcool mais simples — cuidado, ele é tóxico!"],
+ "C2H4":["Eteno (etileno)","Você desenhou o eteno: a ligação dupla C=C é o que faz ele amadurecer frutas."],
+ "C2H2":["Etino (acetileno)","Você desenhou o etino, com ligação tripla C≡C — usado em maçaricos de solda."],
+ "HCl":["Ácido clorídrico","Você desenhou o HCl, o ácido do estômago (e do ácido muriático de limpeza)."],
+ "NaCl":["Cloreto de sódio","Você desenhou o sal de cozinha! Na verdade ele forma um cristal, não moléculas separadas."],
+ "O2":["Gás oxigênio","Você desenhou o O₂, o gás que respiramos, com ligação dupla."],
+ "H2":["Gás hidrogênio","Você desenhou o H₂, a molécula mais simples que existe."],
+ "H2SO4":["Ácido sulfúrico","Você desenhou o ácido sulfúrico, um dos ácidos mais fortes e usados na indústria."]
+};
+function chaveFormula(cont){return Object.keys(cont).sort().map(function(e){return e+(cont[e]>1?cont[e]:"");}).join("");}
+function analisar(atoms,bonds,comImplicitos){
+  var dicas=[],s=bondSums(atoms,bonds),f=formula(atoms,bonds,comImplicitos);
+  if(!atoms.length){return{formula:f,dicas:[{t:"",m:"A folha está vazia. Escolha um átomo e toque para começar a desenhar."}]};}
+  var temErro=false;
+  atoms.forEach(function(a,i){
+    var vals=EL[a.el].val,max=Math.max.apply(null,vals);
+    if(s[i]>max){temErro=true;dicas.push({t:"mol-err",m:"⚠️ O "+EL[a.el].n+" ("+a.el+") faz no máximo "+max+" ligaç"+(max>1?"ões":"ão")+" — esse já tem "+s[i]+". Tire uma ligação dele."});}
+  });
+  if(comImplicitos){
+    atoms.forEach(function(a,i){
+      if(f.imp[i]>0&&["C","N"].indexOf(a.el)>=0&&s[i]>0){
+        dicas.push({t:"mol-warn",m:"💡 Faltam "+f.imp[i]+" hidrogênio"+(f.imp[i]>1?"s":"")+" nesse "+EL[a.el].n+" para completar a valência — já contei na fórmula como "+a.el+"H"+(f.imp[i]>1?f.imp[i]:"")+"."});
+      }
+    });
+  }else{
+    atoms.forEach(function(a,i){
+      var alvo=EL[a.el].val[0];
+      if(s[i]<alvo&&atoms.length>1)dicas.push({t:"mol-warn",m:"💡 Esse "+EL[a.el].n+" ("+a.el+") tem "+s[i]+" de "+alvo+" ligações. Use “Completar com H” ou ligue mais átomos."});
+    });
+  }
+  var soltos=atoms.filter(function(a,i){return s[i]===0;}).length;
+  if(atoms.length>1&&soltos)dicas.push({t:"mol-warn",m:"🔗 Tem "+soltos+" átomo"+(soltos>1?"s":"")+" solto"+(soltos>1?"s":"")+", sem ligação com o resto da molécula."});
+  var dupla=bonds.some(function(b){return b[2]===2;}),tripla=bonds.some(function(b){return b[2]===3;});
+  if(tripla)dicas.push({t:"",m:"📏 Ligação tripla é a mais curta e forte das três — os átomos ficam bem juntinhos."});
+  else if(dupla)dicas.push({t:"",m:"📏 Ligação dupla é mais curta e forte que a simples, e não deixa a molécula girar naquele ponto."});
+  var conhecida=CONHECIDAS[chaveFormula(f.cont)];
+  if(conhecida&&!temErro)dicas.unshift({t:"mol-ok",m:"🎉 "+conhecida[1]});
+  if(!dicas.length)dicas.push({t:"mol-ok",m:"✅ Estrutura certinha: todas as valências estão completas. Bom trabalho!"});
+  return{formula:f,dicas:dicas.slice(0,5),nome:conhecida?conhecida[0]:null};
+}
+function renderInfo(infoEl,tipsEl,nameEl,atoms,bonds,comImplicitos,nomeFixo,curiosidade){
+  var r=analisar(atoms,bonds,comImplicitos);
+  nameEl.textContent=nomeFixo||(r.nome?r.nome+" · "+r.formula.txt:"");
+  infoEl.innerHTML='<span class="mol-stat">Fórmula: <b>'+r.formula.txt+'</b></span>'+
+    '<span class="mol-stat">Massa molar: <b>'+r.formula.massa.toFixed(2).replace(".",",")+' g/mol</b></span>'+
+    '<span class="mol-stat">Átomos: <b>'+atoms.length+'</b></span>'+
+    '<span class="mol-stat">Ligações: <b>'+bonds.length+'</b></span>';
+  var dicas=r.dicas.slice();
+  if(curiosidade)dicas.unshift({t:"mol-ok",m:"💡 "+curiosidade});
+  tipsEl.innerHTML=dicas.map(function(d){return '<li class="'+d.t+'">'+d.m+'</li>';}).join("");
+  return r;
+}
+/* ---------- estado 3D ---------- */
+var modo="ver",estilo="bolas",girando=false;
+var atoms3=[],bonds3=[],nomeAtual="",curioAtual="";
+var yaw=0.6,pitch=0.45,zoom=1,tool3="mover",order3=1,sel3=-1,hist3=[];
+var canvas3=document.getElementById("molCanvas3d"),ctx3=canvas3.getContext("2d");
+function cloneState(a,b){return JSON.stringify({a:a,b:b});}
+function loadPreset(i){
+  var p=PRESETS[i];
+  atoms3=p.atoms.map(function(a){return A(a.el,a.x,a.y,a.z);});
+  bonds3=p.bonds.map(function(b){return b.slice();});
+  nomeAtual=p.nome;curioAtual=p.curiosidade;sel3=-1;hist3=[];
+  var maxR=0.6;atoms3.forEach(function(a){maxR=Math.max(maxR,Math.hypot(a.x,a.y,a.z));});
+  zoom=Math.max(0.55,Math.min(2.1,2.15/maxR));yaw=0.6;pitch=0.45;
+  document.querySelectorAll("#molPresets .mol-chip").forEach(function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false");});
+  atualizar3d();
+}
+function atualizar3d(){
+  desenhar3d();
+  renderInfo(document.getElementById("molInfo3d"),document.getElementById("molTips3d"),
+    document.getElementById("molName3d"),atoms3,bonds3,false,
+    modo==="ver"?nomeAtual+" · "+formula(atoms3,bonds3,false).txt:null,
+    modo==="ver"?curioAtual:"");
+}
+function projetar(a,W,H){
+  var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  var x=a.x*cy+a.z*sy,z=-a.x*sy+a.z*cy,y=a.y;
+  var y2=y*cp-z*sp,z2=y*sp+z*cp;
+  var escala=Math.min(W,H)/5.4*zoom,dist=9,f=dist/(dist+z2);
+  return{x:W/2+x*escala*f,y:H/2-y2*escala*f,z:z2,f:f,escala:escala};
+}
+function desenhar3d(){
+  var dpr=window.devicePixelRatio||1,W=canvas3.clientWidth,H=canvas3.clientHeight;
+  if(!W)return;
+  if(canvas3.width!==W*dpr){canvas3.width=W*dpr;canvas3.height=H*dpr;}
+  ctx3.setTransform(dpr,0,0,dpr,0,0);ctx3.clearRect(0,0,W,H);
+  var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var pts=atoms3.map(function(a){return projetar(a,W,H);});
+  var ordem=bonds3.map(function(b,i){return i;}).sort(function(i,j){
+    return (pts[bonds3[j][0]].z+pts[bonds3[j][1]].z)-(pts[bonds3[i][0]].z+pts[bonds3[i][1]].z);});
+  ordem.forEach(function(i){
+    var b=bonds3[i],p=pts[b[0]],q=pts[b[1]];
+    var dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+    var offs=b[2]===1?[0]:b[2]===2?[-3.2,3.2]:[-4.6,0,4.6];
+    ctx3.strokeStyle=dark?"#cbd5e1":"#64748b";ctx3.lineCap="round";
+    ctx3.lineWidth=estilo==="varetas"?7:5;
+    offs.forEach(function(o){ctx3.beginPath();ctx3.moveTo(p.x+nx*o,p.y+ny*o);ctx3.lineTo(q.x+nx*o,q.y+ny*o);ctx3.stroke();});
+  });
+  atoms3.map(function(a,i){return i;}).sort(function(i,j){return pts[j].z-pts[i].z;}).forEach(function(i){
+    var a=atoms3[i],p=pts[i],base=EL[a.el].r*p.escala*p.f;
+    var r=estilo==="esferas"?base*1.9:estilo==="varetas"?Math.max(7,base*0.42):base;
+    var g=ctx3.createRadialGradient(p.x-r*0.35,p.y-r*0.4,r*0.15,p.x,p.y,r);
+    g.addColorStop(0,"#ffffff");g.addColorStop(0.25,EL[a.el].cor);g.addColorStop(1,EL[a.el].cor);
+    ctx3.beginPath();ctx3.arc(p.x,p.y,r,0,7);ctx3.fillStyle=g;ctx3.fill();
+    ctx3.strokeStyle="rgba(0,0,0,.25)";ctx3.lineWidth=1;ctx3.stroke();
+    if(i===sel3){ctx3.beginPath();ctx3.arc(p.x,p.y,r+5,0,7);ctx3.strokeStyle="#0f766e";ctx3.lineWidth=3;ctx3.stroke();}
+    if(estilo!=="varetas"||r>11){
+      ctx3.fillStyle=EL[a.el].txt;ctx3.font="800 "+Math.max(10,r*0.72)+"px Archivo,sans-serif";
+      ctx3.textAlign="center";ctx3.textBaseline="middle";ctx3.fillText(a.el,p.x,p.y+0.5);
+    }
+  });
+}
+function atomAt3d(mx,my){
+  var W=canvas3.clientWidth,H=canvas3.clientHeight,best=-1,bd=1e9;
+  atoms3.forEach(function(a,i){var p=projetar(a,W,H),d=Math.hypot(p.x-mx,p.y-my);
+    var r=Math.max(24,EL[a.el].r*p.escala*p.f);if(d<r&&d<bd){bd=d;best=i;}});
+  return best;
+}
+function pushHist3(){hist3.push(cloneState(atoms3,bonds3));if(hist3.length>40)hist3.shift();}
+var drag3=null,pinch3=0;
+canvas3.addEventListener("pointerdown",function(ev){
+  canvas3.setPointerCapture(ev.pointerId);
+  var rect=canvas3.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var idx=atomAt3d(mx,my);
+  if(modo==="montar"&&tool3==="apagar"&&idx>=0){
+    pushHist3();atoms3.splice(idx,1);
+    bonds3=bonds3.filter(function(b){return b[0]!==idx&&b[1]!==idx;})
+      .map(function(b){return[b[0]>idx?b[0]-1:b[0],b[1]>idx?b[1]-1:b[1],b[2]];});
+    sel3=-1;atualizar3d();return;
+  }
+  if(modo==="montar"&&tool3==="ligar"&&idx>=0){
+    if(sel3<0){sel3=idx;desenhar3d();}
+    else if(sel3!==idx){
+      pushHist3();
+      var ex=bonds3.filter(function(b){return(b[0]===sel3&&b[1]===idx)||(b[0]===idx&&b[1]===sel3);})[0];
+      if(ex)ex[2]=order3;else bonds3.push([sel3,idx,order3]);
+      sel3=-1;atualizar3d();
+    }
+    return;
+  }
+  drag3={x:ev.clientX,y:ev.clientY,idx:(modo==="montar"&&tool3==="mover")?idx:-1,moved:false};
+});
+canvas3.addEventListener("pointermove",function(ev){
+  if(!drag3)return;
+  var dx=ev.clientX-drag3.x,dy=ev.clientY-drag3.y;
+  if(Math.abs(dx)+Math.abs(dy)>2)drag3.moved=true;
+  if(drag3.idx>=0){
+    var a=atoms3[drag3.idx],k=5.4/Math.min(canvas3.clientWidth,canvas3.clientHeight)/zoom;
+    var cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    a.x+=dx*k*cy;a.z-=dx*k*sy;a.y+=-dy*k*cp;a.z+=-dy*k*sp;
+  }else{yaw+=dx*0.01;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*0.01));}
+  drag3.x=ev.clientX;drag3.y=ev.clientY;desenhar3d();
+});
+canvas3.addEventListener("pointerup",function(){if(drag3&&drag3.idx>=0&&drag3.moved)atualizar3d();drag3=null;});
+canvas3.addEventListener("wheel",function(ev){ev.preventDefault();zoom=Math.max(0.45,Math.min(2.6,zoom*(ev.deltaY<0?1.1:0.9)));desenhar3d();},{passive:false});
+canvas3.addEventListener("touchmove",function(ev){
+  if(ev.touches.length===2){
+    var d=Math.hypot(ev.touches[0].clientX-ev.touches[1].clientX,ev.touches[0].clientY-ev.touches[1].clientY);
+    if(pinch3)zoom=Math.max(0.45,Math.min(2.6,zoom*d/pinch3));
+    pinch3=d;desenhar3d();
+  }
+},{passive:true});
+canvas3.addEventListener("touchend",function(){pinch3=0;});
+(function loop(){requestAnimationFrame(loop);if(girando&&!document.getElementById("molStage3d").hidden){yaw+=0.012;desenhar3d();}})();
+/* ---------- estado papel 2D ---------- */
+var atoms2=[],bonds2=[],tool2="atomo",order2=1,selEl2="C",sel2=-1,hist2=[];
+var canvas2=document.getElementById("molCanvas2d"),ctx2=canvas2.getContext("2d");
+function pushHist2(){hist2.push(cloneState(atoms2,bonds2));if(hist2.length>50)hist2.shift();}
+function atualizar2d(){
+  desenhar2d();
+  renderInfo(document.getElementById("molInfo2d"),document.getElementById("molTips2d"),
+    document.getElementById("molName2d"),atoms2,bonds2,true,null,"");
+}
+function desenhar2d(){
+  var dpr=window.devicePixelRatio||1,W=canvas2.clientWidth,H=canvas2.clientHeight;
+  if(!W)return;
+  if(canvas2.width!==W*dpr){canvas2.width=W*dpr;canvas2.height=H*dpr;}
+  ctx2.setTransform(dpr,0,0,dpr,0,0);
+  ctx2.fillStyle="#fffdf4";ctx2.fillRect(0,0,W,H);
+  ctx2.strokeStyle="#dbeafe";ctx2.lineWidth=1;
+  for(var x=0.5;x<W;x+=26){ctx2.beginPath();ctx2.moveTo(x,0);ctx2.lineTo(x,H);ctx2.stroke();}
+  for(var y=0.5;y<H;y+=26){ctx2.beginPath();ctx2.moveTo(0,y);ctx2.lineTo(W,y);ctx2.stroke();}
+  ctx2.strokeStyle="#fca5a5";ctx2.beginPath();ctx2.moveTo(38.5,0);ctx2.lineTo(38.5,H);ctx2.stroke();
+  var imp=implicitH(atoms2,bonds2);
+  bonds2.forEach(function(b){
+    var p=atoms2[b[0]],q=atoms2[b[1]];
+    var dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,ux=dx/len,uy=dy/len;
+    var offs=b[2]===1?[0]:b[2]===2?[-4,4]:[-6,0,6];
+    ctx2.strokeStyle="#1e3a5f";ctx2.lineWidth=3;ctx2.lineCap="round";
+    offs.forEach(function(o){
+      ctx2.beginPath();
+      ctx2.moveTo(p.x+ux*20+nx*o,p.y+uy*20+ny*o);
+      ctx2.lineTo(q.x-ux*20+nx*o,q.y-uy*20+ny*o);ctx2.stroke();
+    });
+  });
+  atoms2.forEach(function(a,i){
+    var rotulo=a.el+(imp[i]>0?"H"+(imp[i]>1?imp[i]:""):"");
+    ctx2.font="800 21px Archivo,sans-serif";
+    var w=ctx2.measureText(rotulo).width;
+    ctx2.fillStyle="#fffdf4";ctx2.fillRect(a.x-w/2-4,a.y-15,w+8,30);
+    if(i===sel2){ctx2.strokeStyle="#0f766e";ctx2.lineWidth=2.5;
+      ctx2.beginPath();ctx2.arc(a.x,a.y,24,0,7);ctx2.stroke();}
+    ctx2.fillStyle=a.el==="O"?"#dc2626":a.el==="N"?"#2563eb":a.el==="Cl"?"#16a34a":"#1e3a5f";
+    ctx2.textAlign="center";ctx2.textBaseline="middle";ctx2.fillText(rotulo,a.x,a.y+1);
+  });
+  if(!atoms2.length){
+    ctx2.fillStyle="#94a3b8";ctx2.font="600 17px 'Public Sans',sans-serif";ctx2.textAlign="center";
+    ctx2.fillText("Toque na folha para colocar o primeiro átomo ✏️",W/2,H/2);
+  }
+}
+function atomAt2d(mx,my){
+  var best=-1,bd=1e9;
+  atoms2.forEach(function(a,i){var d=Math.hypot(a.x-mx,a.y-my);if(d<30&&d<bd){bd=d;best=i;}});
+  return best;
+}
+var drag2=null;
+canvas2.addEventListener("pointerdown",function(ev){
+  canvas2.setPointerCapture(ev.pointerId);
+  var rect=canvas2.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var idx=atomAt2d(mx,my);
+  if(tool2==="borracha"){
+    if(idx>=0){pushHist2();atoms2.splice(idx,1);
+      bonds2=bonds2.filter(function(b){return b[0]!==idx&&b[1]!==idx;})
+        .map(function(b){return[b[0]>idx?b[0]-1:b[0],b[1]>idx?b[1]-1:b[1],b[2]];});
+      sel2=-1;atualizar2d();}
+    return;
+  }
+  if(tool2==="ligar"){
+    if(idx<0)return;
+    if(sel2<0){sel2=idx;desenhar2d();}
+    else if(sel2!==idx){pushHist2();
+      var ex=bonds2.filter(function(b){return(b[0]===sel2&&b[1]===idx)||(b[0]===idx&&b[1]===sel2);})[0];
+      if(ex)ex[2]=order2;else bonds2.push([sel2,idx,order2]);
+      sel2=-1;atualizar2d();}
+    return;
+  }
+  if(tool2==="mover"){
+    if(idx>=0)drag2={idx:idx,dx:atoms2[idx].x-mx,dy:atoms2[idx].y-my};
+    return;
+  }
+  /* colocar átomo: se tocar num átomo existente com ligação selecionada, liga o novo nele */
+  pushHist2();
+  var novo=atoms2.length;
+  atoms2.push(A(selEl2,mx,my,0));
+  if(idx>=0&&idx!==novo){
+    var ang=Math.random()*Math.PI*2;
+    atoms2[novo].x=atoms2[idx].x+Math.cos(ang)*86;
+    atoms2[novo].y=atoms2[idx].y+Math.sin(ang)*86;
+    bonds2.push([idx,novo,order2]);
+  }
+  atualizar2d();
+});
+canvas2.addEventListener("pointermove",function(ev){
+  if(!drag2)return;
+  var rect=canvas2.getBoundingClientRect();
+  atoms2[drag2.idx].x=ev.clientX-rect.left+drag2.dx;
+  atoms2[drag2.idx].y=ev.clientY-rect.top+drag2.dy;
+  desenhar2d();
+});
+canvas2.addEventListener("pointerup",function(){if(drag2)atualizar2d();drag2=null;});
+/* exemplos do papel */
+var EXEMPLOS=[
+ {nome:"Água H₂O",a:[["O",0,0],["H",-78,58],["H",78,58]],b:[[0,1,1],[0,2,1]]},
+ {nome:"Metano CH₄",a:[["C",0,0],["H",0,-88],["H",88,0],["H",0,88],["H",-88,0]],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+ {nome:"CO₂",a:[["O",-110,0],["C",0,0],["O",110,0]],b:[[0,1,2],[1,2,2]]},
+ {nome:"Etanol",a:[["C",-110,30],["C",0,-30],["O",105,30]],b:[[0,1,1],[1,2,1]]},
+ {nome:"Benzeno",a:(function(){var a=[],i;for(i=0;i<6;i++){var t=i*Math.PI/3-Math.PI/2;a.push(["C",Math.cos(t)*95,Math.sin(t)*95]);}return a;})(),
+  b:[[0,1,2],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,0,1]]}
+];
+function loadExemplo(i){
+  var W=canvas2.clientWidth||360,H=canvas2.clientHeight||400,ex=EXEMPLOS[i];
+  pushHist2();
+  atoms2=ex.a.map(function(p){return A(p[0],W/2+p[1],H/2+p[2],0);});
+  bonds2=ex.b.map(function(b){return b.slice();});
+  sel2=-1;atualizar2d();
+}
+/* ---------- controles ---------- */
+function grupo(sel,attr,fn){
+  document.querySelectorAll(sel).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      document.querySelectorAll(sel).forEach(function(b){b.setAttribute("aria-pressed","false");});
+      btn.setAttribute("aria-pressed","true");fn(btn.dataset[attr]);
+    });
+  });
+}
+var presetsEl=document.getElementById("molPresets");
+PRESETS.forEach(function(p,i){
+  var b=document.createElement("button");b.type="button";b.className="mol-chip";b.textContent=p.nome;
+  b.setAttribute("aria-pressed",i===0?"true":"false");
+  b.addEventListener("click",function(){loadPreset(i);});
+  presetsEl.appendChild(b);
+});
+var exEl=document.getElementById("molExamples");
+EXEMPLOS.forEach(function(ex,i){
+  var b=document.createElement("button");b.type="button";b.className="mol-chip";b.textContent="Exemplo: "+ex.nome;
+  b.addEventListener("click",function(){loadExemplo(i);});
+  exEl.appendChild(b);
+});
+function paleta(elId,aoTocar){
+  var el=document.getElementById(elId);
+  PALETA.forEach(function(sym){
+    var b=document.createElement("button");b.type="button";b.className="mol-atom";b.textContent=sym;
+    b.style.background=EL[sym].cor;b.style.color=EL[sym].txt;
+    b.title=EL[sym].n;b.setAttribute("aria-label","Átomo de "+EL[sym].n);
+    b.setAttribute("aria-pressed",sym==="C"?"true":"false");
+    b.addEventListener("click",function(){
+      el.querySelectorAll(".mol-atom").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");aoTocar(sym);
+    });
+    el.appendChild(b);
+  });
+}
+paleta("molPalette3d",function(sym){
+  pushHist3();
+  var ang=Math.random()*Math.PI*2;
+  atoms3.push(A(sym,Math.cos(ang)*1.1,Math.sin(ang)*1.1,(Math.random()-0.5)*1.2));
+  nomeAtual="";curioAtual="";atualizar3d();
+});
+paleta("molPalette2d",function(sym){selEl2=sym;});
+grupo("[data-molstyle]","molstyle",function(v){estilo=v;desenhar3d();});
+grupo("[data-moltool3d]","moltool3d",function(v){tool3=v;sel3=-1;desenhar3d();});
+grupo("[data-molorder3d]","molorder3d",function(v){order3=+v;});
+grupo("[data-moltool2d]","moltool2d",function(v){tool2=v;sel2=-1;desenhar2d();});
+grupo("[data-molorder2d]","molorder2d",function(v){order2=+v;});
+document.getElementById("molSpin").addEventListener("click",function(){
+  girando=!girando;this.setAttribute("aria-pressed",girando?"true":"false");
+});
+document.getElementById("molCenter").addEventListener("click",function(){yaw=0.6;pitch=0.45;zoom=1;desenhar3d();});
+document.getElementById("molClear3d").addEventListener("click",function(){
+  pushHist3();atoms3=[];bonds3=[];sel3=-1;atualizar3d();
+});
+document.getElementById("molUndo3d").addEventListener("click",function(){
+  var s=hist3.pop();if(!s)return;var o=JSON.parse(s);atoms3=o.a;bonds3=o.b;sel3=-1;atualizar3d();
+});
+document.getElementById("molCompleteH").addEventListener("click",function(){
+  pushHist3();
+  var s=bondSums(atoms3,bonds3),novos=[];
+  atoms3.forEach(function(a,i){
+    var falta=EL[a.el].val[0]-s[i];
+    for(var k=0;k<falta;k++){
+      var t=(k/Math.max(1,falta))*Math.PI*2+i;
+      novos.push({de:i,atomo:A("H",a.x+Math.cos(t)*1.0,a.y+Math.sin(t)*1.0,a.z+((k%2)?0.55:-0.55))});
+    }
+  });
+  novos.forEach(function(n){bonds3.push([n.de,atoms3.length,1]);atoms3.push(n.atomo);});
+  atualizar3d();
+});
+document.getElementById("molClear2d").addEventListener("click",function(){
+  pushHist2();atoms2=[];bonds2=[];sel2=-1;atualizar2d();
+});
+document.getElementById("molUndo2d").addEventListener("click",function(){
+  var s=hist2.pop();if(!s)return;var o=JSON.parse(s);atoms2=o.a;bonds2=o.b;sel2=-1;atualizar2d();
+});
+document.getElementById("molTo3d").addEventListener("click",function(){
+  if(!atoms2.length)return;
+  var W=canvas2.clientWidth,H=canvas2.clientHeight,esc=2.6/Math.max(W,H);
+  atoms3=atoms2.map(function(a){return A(a.el,(a.x-W/2)*esc*2,-(a.y-H/2)*esc*2,(Math.random()-0.5)*0.7);});
+  bonds3=bonds2.map(function(b){return b.slice();});
+  /* completa os H implícitos do desenho */
+  var imp=implicitH(atoms3,bonds3),extra=[];
+  atoms3.forEach(function(a,i){for(var k=0;k<imp[i];k++){
+    var t=k*2.2+i;extra.push({de:i,atomo:A("H",a.x+Math.cos(t)*0.95,a.y+Math.sin(t)*0.95,a.z+0.4)});}});
+  extra.forEach(function(n){bonds3.push([n.de,atoms3.length,1]);atoms3.push(n.atomo);});
+  nomeAtual="";curioAtual="";hist3=[];
+  setModo("montar");
+});
+function setModo(m){
+  modo=m;
+  document.querySelectorAll("[data-molmode]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.molmode===m?"true":"false");});
+  document.getElementById("molStagePaper").hidden=m!=="papel";
+  document.getElementById("molStage3d").hidden=m==="papel";
+  document.getElementById("molPresets").hidden=m!=="ver";
+  document.getElementById("molBuildTools").hidden=m!=="montar";
+  if(m==="montar"&&!atoms3.length){loadPreset(1);}
+  if(m==="papel"){atualizar2d();}else{atualizar3d();}
+}
+grupo("[data-molmode]","molmode",setModo);
+window.addEventListener("resize",function(){
+  if(!document.getElementById("molStage3d").hidden)desenhar3d();
+  if(!document.getElementById("molStagePaper").hidden)desenhar2d();
+});
+new MutationObserver(function(){
+  if(document.body.dataset.tab==="moleculas"){setTimeout(function(){desenhar3d();desenhar2d();},30);}
+}).observe(document.body,{attributes:true,attributeFilter:["data-tab"]});
+loadPreset(0);
+atualizar2d();
+})();
+</script>
 
   <footer>
     <div class="footer-logos"><span class="realizacao">Realização</span><div class="inst-logos" aria-label="Instituições do projeto">
@@ -1209,11 +1786,12 @@ function showDetail(e, scroll){
    Cada coisa no seu lugar — só a aba ativa aparece. A página de um
    elemento (#oxigenio etc., destino dos QR codes) é uma tela própria. */
 var TABS={'':'tabela','tabela':'tabela','elementos':'tabela','detalhe':'tabela',
-          'calculadora':'calculadora','indice':'indice','sobre':'sobre'};
+          'calculadora':'calculadora','indice':'indice','sobre':'sobre','moleculas':'moleculas'};
 var TABTITLES={tabela:'Tabela Periódica — Painel Interativo UESB',
                calculadora:'Calculadora científica · Tabela Periódica Interativa',
                indice:'Índice dos QR codes · Tabela Periódica Interativa',
-               sobre:'Sobre o projeto · Química Fora da Caixa'};
+               sobre:'Sobre o projeto · Química Fora da Caixa',
+               moleculas:'Moléculas 3D e desenho de estruturas · Tabela Periódica Interativa'};
 function syncView(){
   var slug=(location.hash||'').replace('#','').split('/')[0];
   var e=bySlug[slug];
@@ -1244,6 +1822,7 @@ syncView();
   <a class="mb-el" id="mbPrev" href="#tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Anterior</a>
   <a href="#tabela" data-nav="tabela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Tabela</a>
   <button class="mb-home" type="button" id="mbSearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar</button>
+  <a class="mb-home" href="#moleculas" data-nav="moleculas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="10" r="2.4"/><circle cx="10" cy="17" r="2.4"/><path d="M9.6 8.6l5 .8M8.3 9.8l1 4.6M15.2 12l-3.2 3.2"/></svg>Moléculas</a>
   <a class="mb-home" href="#calculadora" data-nav="calculadora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg>Calculadora</a>
   <a class="mb-home" href="#indice" data-nav="indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>QR codes</a>
   <a href="#sobre" data-nav="sobre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>Sobre</a>
