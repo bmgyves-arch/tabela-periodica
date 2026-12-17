@@ -762,6 +762,20 @@ body.elpage .mobilebar .mb-el{ display:flex; }
 .mol-overlay-chip{position:absolute;top:12px;left:12px;max-width:calc(100% - 24px);background:rgba(6,26,22,.72);color:#eafff8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 12px;pointer-events:none;font-weight:800;z-index:2}
 .mol-overlay-chip small{display:block;color:#7ef0d4;font-weight:700}
 .mol-overlay-hint{position:absolute;right:12px;bottom:10px;color:rgba(220,245,238,.8);font-size:.78rem;pointer-events:none;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:2}
+.mol-presets{margin:0 0 12px}
+.mol-preset-bar{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;border:2px solid var(--accent);background:var(--surface2);color:var(--ink);border-radius:14px;padding:10px 14px;cursor:pointer;font-size:1rem;text-align:left}
+.mol-preset-bar .mol-preset-rotulo{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mol-preset-bar strong{font-family:"Archivo",sans-serif;font-size:1.05rem}
+.mol-preset-bar small{color:var(--accent);font-weight:800}
+.mol-preset-bar .mol-preset-seta{margin-left:auto;flex:none;width:26px;height:26px;color:var(--accent);transition:transform .25s}
+.mol-preset-bar[aria-expanded="true"] .mol-preset-seta{transform:rotate(180deg)}
+.mol-preset-lista{border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;background:var(--surface);padding:6px 12px 12px;max-height:46vh;overflow:auto}
+.mol-preset-cat{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 2px 6px}
+.mol-preset-opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.mol-preset-opcao{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:44px;font-size:.95rem}
+.mol-preset-opcao small{color:var(--muted);font-weight:700;margin-left:5px}
+.mol-preset-opcao[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mol-preset-opcao[aria-pressed="true"] small{color:inherit;opacity:.85}
 .mol-actions{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
 .mol-action{flex:1 1 30%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px}
 .mol-action svg{width:22px;height:22px;flex:none}
@@ -782,7 +796,14 @@ body.elpage .mobilebar .mb-el{ display:flex; }
   </div>
 
   <div class="mol-stage" id="molStage3d">
-    <div class="mol-row" id="molPresets" aria-label="Moléculas prontas"></div>
+    <div class="mol-presets" id="molPresets">
+      <button type="button" class="mol-preset-bar" id="molPresetBar" aria-expanded="false" aria-controls="molPresetLista" aria-label="Escolher molécula para observar">
+        <span class="mol-preset-rotulo">Molécula</span>
+        <strong id="molPresetNome">Água</strong><small id="molPresetFormula">H₂O</small>
+        <svg class="mol-preset-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </button>
+      <div class="mol-preset-lista" id="molPresetLista" hidden></div>
+    </div>
     <div class="mol-canvas-wrap mol-wrap3d"><div class="mol-overlay-chip" id="molOverlay3d">Água<small>H₂O</small></div><canvas id="molCanvas3d" aria-label="Molécula em 3D. Arraste para girar, use pinça ou rolagem para zoom."></canvas><div class="mol-overlay-hint">arraste para girar · pinça ou rolagem para zoom</div></div>
     <div class="mol-row" aria-label="Estilo de exibição">
       <span class="mol-label">Estilo</span>
@@ -895,7 +916,81 @@ var PRESETS=[
     [0,11,1],[2,12,1],[6,13,1],[7,14,1],[11,15,1],[11,16,1],[11,17,1],[12,18,1],[12,19,1],[12,20,1],
     [13,21,1],[13,22,1],[13,23,1]],
    "A cafeína do café tem dois anéis grudados e três grupos metila (–CH₃). É ela que espanta o sono bloqueando o sinal de cansaço no cérebro.")
+
+ ,preset("Glicose",(function(){
+   var a=[],ang,i;
+   for(i=0;i<5;i++){ang=Math.PI/2-i*Math.PI/3;a.push(A("C",Math.cos(ang)*1.45,Math.sin(ang)*1.45,(i%2?0.28:-0.28)));}
+   ang=Math.PI/2-5*Math.PI/3;a.push(A("O",Math.cos(ang)*1.45,Math.sin(ang)*1.45,0.15));
+   for(i=0;i<4;i++){ang=Math.PI/2-i*Math.PI/3;
+     a.push(A("O",Math.cos(ang)*2.5,Math.sin(ang)*2.5,(i%2?-0.5:0.5)));
+     a.push(A("H",Math.cos(ang)*3.15,Math.sin(ang)*3.15,(i%2?-1.05:1.05)));
+     a.push(A("H",Math.cos(ang)*1.15,Math.sin(ang)*1.15,(i%2?1.05:-1.05)));}
+   a.push(A("C",-2.45,-1.55,0.55));a.push(A("O",-3.35,-0.85,1.05));
+   a.push(A("H",-2.6,-2.45,0.15));a.push(A("H",-2.35,-1.7,1.6));a.push(A("H",-3.95,-1.35,1.45));
+   a.push(A("H",-0.95,-1.5,-0.95));
+   return a;})(),
+   [[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,0,1],
+    [0,6,1],[6,7,1],[0,8,1],[1,9,1],[9,10,1],[1,11,1],[2,12,1],[12,13,1],[2,14,1],[3,15,1],[15,16,1],[3,17,1],
+    [4,18,1],[18,19,1],[18,20,1],[18,21,1],[19,22,1],[4,23,1]],
+   "A glicose é o açúcar que dá energia para as células. Repare: ela forma um anel com um oxigênio dentro — é assim que ela fica na água e no sangue.")
+ ,preset("Ácido acético (vinagre)",[A("C",-1.35,0.45,0),A("C",-0.05,-0.35,0),A("O",0.75,0.75,0),A("O",0.95,-1.15,0),A("H",1.8,-0.95,0.25),
+   A("H",-1.7,1.35,0.35),A("H",-1.75,-0.25,0.8),A("H",-1.75,0.25,-0.85)],
+   [[0,1,1],[1,2,2],[1,3,1],[3,4,1],[0,5,1],[0,6,1],[0,7,1]],
+   "É o ácido do vinagre! O grupo –COOH no final é a marca dos ácidos orgânicos: um carbono ligado a dois oxigênios, um deles com hidrogênio.")
+ ,preset("Ureia",[A("C",0,0.55,0),A("O",0,1.75,0),A("N",-1.2,-0.35,0),A("N",1.2,-0.35,0),
+   A("H",-1.15,-1.25,0.45),A("H",-2.0,0.05,-0.35),A("H",1.15,-1.25,-0.45),A("H",2.0,0.05,0.35)],
+   [[0,1,2],[0,2,1],[0,3,1],[2,4,1],[2,5,1],[3,6,1],[3,7,1]],
+   "A ureia foi a primeira substância orgânica feita em laboratório (1828) — e é o principal componente do xixi. Também é um fertilizante muito usado.")
+ ,preset("Acetona",[A("C",0,0.15,0),A("O",0,1.45,0),A("C",-1.35,-0.65,0),A("C",1.35,-0.65,0),
+   A("H",-1.7,0.25,0.55),A("H",-1.7,-0.85,-0.8),A("H",-1.25,-1.55,0.55),
+   A("H",1.7,0.25,-0.55),A("H",1.7,-0.85,0.8),A("H",1.25,-1.55,-0.55)],
+   [[0,1,2],[0,2,1],[0,3,1],[2,4,1],[2,5,1],[2,6,1],[3,7,1],[3,8,1],[3,9,1]],
+   "A acetona é o removedor de esmalte. O oxigênio ligado por ligação dupla ao carbono do meio (grupo carbonila) é o que a faz dissolver tanta coisa.")
+ ,preset("Propano",[A("C",-1.3,0.45,0),A("C",0,-0.4,0),A("C",1.3,0.45,0),
+   A("H",-1.75,1.3,0.4),A("H",-1.8,-0.2,0.8),A("H",-1.8,0.25,-0.85),
+   A("H",0,-1.25,0.6),A("H",0,-0.75,-0.95),
+   A("H",1.75,1.3,-0.4),A("H",1.8,-0.2,-0.8),A("H",1.8,0.25,0.85)],
+   [[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1],[2,8,1],[2,9,1],[2,10,1]],
+   "O propano é um dos gases do botijão de cozinha (GLP). A cadeia de carbonos não é reta: ela faz um zigue-zague por causa dos ângulos de 109,5°.")
+ ,preset("Eteno (etileno)",[A("C",-0.72,0,0),A("C",0.72,0,0),
+   A("H",-1.35,0.85,0),A("H",-1.35,-0.85,0),A("H",1.35,0.85,0),A("H",1.35,-0.85,0)],
+   [[0,1,2],[0,2,1],[0,3,1],[1,4,1],[1,5,1]],
+   "O eteno é um hormônio das plantas: é ele que faz a banana amadurecer. A molécula é toda plana, por causa da ligação dupla C=C.")
+ ,preset("Etino (acetileno)",[A("C",-0.65,0,0),A("C",0.65,0,0),A("H",-1.7,0,0),A("H",1.7,0,0)],
+   [[0,1,3],[0,2,1],[1,3,1]],
+   "O etino tem ligação tripla entre os carbonos e é uma molécula bem retinha, linear. É o gás dos maçaricos de solda, que chega a 3.000 °C.")
+ ,preset("Formaldeído",[A("C",0,-0.25,0),A("O",0,1.05,0),A("H",-0.95,-0.95,0),A("H",0.95,-0.95,0)],
+   [[0,1,2],[0,2,1],[0,3,1]],
+   "O formaldeído é o famoso formol, usado para conservar amostras em laboratório. A molécula é plana, com ângulos de cerca de 120°.")
+ ,preset("Diclorometano",[A("C",0,0,0),A("Cl",-1.15,0.85,0.55),A("Cl",1.15,0.85,-0.55),
+   A("H",-0.75,-0.85,-0.55),A("H",0.75,-0.85,0.55)],
+   [[0,1,1],[0,2,1],[0,3,1],[0,4,1]],
+   "O diclorometano é um solvente forte, usado para tirar tinta. Os dois cloros e os dois hidrogênios ficam nos cantos de um tetraedro ao redor do carbono.")
+ ,preset("Peróxido de hidrogênio",[A("O",-0.72,0.15,0),A("O",0.72,-0.15,0),A("H",-1.25,0.75,0.55),A("H",1.25,-0.75,0.55)],
+   [[0,1,1],[0,2,1],[1,3,1]],
+   "É a água oxigenada! Ela é como a água, mas com um oxigênio a mais — e a molécula é “torcida”, os hidrogênios não ficam no mesmo plano.")
+ ,preset("Ozônio",[A("O",-1.1,-0.4,0),A("O",0,0.45,0),A("O",1.1,-0.4,0)],
+   [[0,1,2],[1,2,1]],
+   "O ozônio (O₃) forma a camada que protege a Terra dos raios ultravioleta. A molécula é angular, e as ligações ficam se alternando entre simples e dupla.")
+ ,preset("Dióxido de enxofre",[A("S",0,0.5,0),A("O",-1.15,-0.45,0),A("O",1.15,-0.45,0)],
+   [[0,1,2],[0,2,2]],
+   "O SO₂ é o gás de cheiro forte que sai da queima de combustíveis com enxofre — um dos responsáveis pela chuva ácida. A molécula é angular, como a da água.")
+ ,preset("Ácido sulfúrico",[A("S",0,0,0),A("O",-1.05,0.95,0.45),A("O",1.05,0.95,-0.45),
+   A("O",-0.95,-0.95,-0.55),A("O",0.95,-0.95,0.55),A("H",-1.75,-1.35,-0.2),A("H",1.75,-1.35,0.2)],
+   [[0,1,2],[0,2,2],[0,3,1],[0,4,1],[3,5,1],[4,6,1]],
+   "O ácido sulfúrico é um dos ácidos mais fortes e o produto químico mais fabricado do mundo. O enxofre fica no centro, com os 4 oxigênios nos cantos de um tetraedro.")
+ ,preset("Hidróxido de sódio",[A("Na",-1.15,0.15,0),A("O",0.25,-0.1,0),A("H",1.05,0.45,0)],
+   [[0,1,1],[1,2,1]],
+   "É a soda cáustica, uma base forte usada para desentupir e fazer sabão. Na verdade ela é formada por íons (Na⁺ e OH⁻) organizados num cristal, não por moléculas soltas.")
+
 ];
+var CATEGORIAS_MOL={"Água":"Do dia a dia","Etanol":"Do dia a dia","Cafeína":"Do dia a dia","Glicose":"Do dia a dia",
+ "Ácido acético (vinagre)":"Do dia a dia","Ureia":"Do dia a dia","Acetona":"Do dia a dia","Peróxido de hidrogênio":"Do dia a dia",
+ "Metano":"Gases e ar","Dióxido de carbono":"Gases e ar","Amônia":"Gases e ar","Ozônio":"Gases e ar","Dióxido de enxofre":"Gases e ar",
+ "Benzeno":"Orgânicas","Propano":"Orgânicas","Eteno (etileno)":"Orgânicas","Etino (acetileno)":"Orgânicas",
+ "Formaldeído":"Orgânicas","Diclorometano":"Orgânicas",
+ "Ácido sulfúrico":"Ácidos e bases","Hidróxido de sódio":"Ácidos e bases"};
+PRESETS.forEach(function(p){p.cat=CATEGORIAS_MOL[p.nome]||"Outras";});
 /* ---------- análise química compartilhada ---------- */
 function bondSums(atoms,bonds){var s=atoms.map(function(){return 0;});bonds.forEach(function(b){s[b[0]]+=b[2];s[b[1]]+=b[2];});return s;}
 function implicitH(atoms,bonds){
@@ -944,7 +1039,8 @@ function analisar(atoms,bonds,comImplicitos){
   var temErro=false;
   atoms.forEach(function(a,i){
     var vals=EL[a.el].val,max=Math.max.apply(null,vals);
-    if(s[i]>max){temErro=true;dicas.push({t:"mol-err",m:"⚠️ O "+EL[a.el].n+" ("+a.el+") faz no máximo "+max+" ligaç"+(max>1?"ões":"ão")+" — esse já tem "+s[i]+". Tire uma ligação dele."});}
+    var ozonio=a.el==="O"&&s[i]===3&&bonds.every(function(b){return (b[0]!==i&&b[1]!==i)||atoms[b[0]===i?b[1]:b[0]].el==="O";});
+    if(s[i]>max&&!ozonio){temErro=true;dicas.push({t:"mol-err",m:"⚠️ O "+EL[a.el].n+" ("+a.el+") faz no máximo "+max+" ligaç"+(max>1?"ões":"ão")+" — esse já tem "+s[i]+". Tire uma ligação dele."});}
   });
   if(comImplicitos){
     atoms.forEach(function(a,i){
@@ -993,7 +1089,9 @@ function loadPreset(i){
   nomeAtual=p.nome;curioAtual=p.curiosidade;sel3=-1;hist3=[];
   var maxR=0.6;atoms3.forEach(function(a){maxR=Math.max(maxR,Math.hypot(a.x,a.y,a.z));});
   zoom=Math.max(0.55,Math.min(2.1,2.15/maxR));yaw=0.6;pitch=0.45;
-  document.querySelectorAll("#molPresets .mol-chip").forEach(function(c,j){c.setAttribute("aria-pressed",j===i?"true":"false");});
+  document.querySelectorAll(".mol-preset-opcao").forEach(function(c){c.setAttribute("aria-pressed",+c.dataset.preset===i?"true":"false");});
+  var pn=document.getElementById("molPresetNome"),pf=document.getElementById("molPresetFormula");
+  if(pn)pn.textContent=p.nome;if(pf)pf.textContent=formula(atoms3,bonds3,false).txt;
   atualizar3d();
 }
 function atualizar3d(){
@@ -1252,12 +1350,26 @@ function grupoFerramenta(sel,attr,padrao,atual,aplicar){
     });
   });
 }
-var presetsEl=document.getElementById("molPresets");
-PRESETS.forEach(function(p,i){
-  var b=document.createElement("button");b.type="button";b.className="mol-chip";b.textContent=p.nome;
-  b.setAttribute("aria-pressed",i===0?"true":"false");
-  b.addEventListener("click",function(){loadPreset(i);});
-  presetsEl.appendChild(b);
+var presetBar=document.getElementById("molPresetBar"),presetLista=document.getElementById("molPresetLista");
+function fecharPresetLista(){presetLista.hidden=true;presetBar.setAttribute("aria-expanded","false");}
+presetBar.addEventListener("click",function(){
+  var abrir=presetLista.hidden;
+  presetLista.hidden=!abrir;
+  presetBar.setAttribute("aria-expanded",abrir?"true":"false");
+});
+["Do dia a dia","Gases e ar","Orgânicas","Ácidos e bases","Outras"].forEach(function(cat){
+  var itens=PRESETS.map(function(p,i){return{p:p,i:i};}).filter(function(x){return x.p.cat===cat;});
+  if(!itens.length)return;
+  var h=document.createElement("p");h.className="mol-preset-cat";h.textContent=cat;presetLista.appendChild(h);
+  var caixa=document.createElement("div");caixa.className="mol-preset-opcoes";
+  itens.forEach(function(x){
+    var b=document.createElement("button");b.type="button";b.className="mol-preset-opcao";
+    b.dataset.preset=x.i;b.setAttribute("aria-pressed",x.i===0?"true":"false");
+    b.innerHTML=x.p.nome+"<small>"+formula(x.p.atoms,x.p.bonds,false).txt+"</small>";
+    b.addEventListener("click",function(){loadPreset(x.i);fecharPresetLista();});
+    caixa.appendChild(b);
+  });
+  presetLista.appendChild(caixa);
 });
 var exEl=document.getElementById("molExamples");
 EXEMPLOS.forEach(function(ex,i){
