@@ -533,6 +533,9 @@ body.elpage .wrap{ max-width:880px; }
 .person h3{ font-size:1.08rem; line-height:1.25; }
 .person .role{ display:block; margin-top:6px; font-size:.78rem; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--accent); }
 .person p{ color:var(--muted); font-size:.94rem; margin:10px 0 0; }
+a.person{ display:block; text-decoration:none; color:inherit; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+a.person:hover, a.person:focus-visible{ transform:translateY(-3px); border-color:var(--accent); box-shadow:0 10px 24px rgba(0,0,0,.12); }
+.person .lattes{ display:inline-block; margin-top:14px; font-size:.85rem; font-weight:800; color:var(--accent); }
 .about-links{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:20px; }
 .about-links a{ display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:11px 20px; border-radius:999px; background:var(--surface); border:1px solid var(--line); color:var(--ink); font-weight:800; text-decoration:none; }
 .about-links a:first-child{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
@@ -667,12 +670,13 @@ body.elpage .mobilebar .mb-el{ display:flex; }
     <div class="about-block">
       <h2>Quem faz o projeto</h2>
       <div class="team">
-        <div class="person">
+        <a class="person" href="https://busca-cv-lattes.cnpq.br/curriculo/1981062685870036" target="_blank" rel="noopener" aria-label="Currículo Lattes de Brenno Yves Moura Gonçalves">
           <span class="avatar" aria-hidden="true">BY</span>
           <h3>Brenno Yves Moura Gonçalves</h3>
           <span class="role">Estudante de Química · UESB</span>
           <p>Responsável pelas páginas dos elementos acessadas pelos QR codes do painel — é a parte digital do projeto, esta que você está usando agora.</p>
-        </div>
+          <span class="lattes">Ver currículo Lattes ↗</span>
+        </a>
         <div class="person">
           <span class="avatar" aria-hidden="true">LF</span>
           <h3>Liliane Medeiros Oliveira Fernandes</h3>
